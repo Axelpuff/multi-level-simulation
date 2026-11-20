@@ -1,0 +1,81 @@
+1. Value of resolution, one-sided simulation of a zero-sum game
+   q=   0: RPS 0.000 | matching pennies with outside option 0.000
+   q=0.25: RPS 0.250 | matching pennies with outside option 0.250
+   q= 0.5: RPS 0.500 | matching pennies with outside option 0.500
+   q=0.75: RPS 0.750 | matching pennies with outside option 0.500
+   q=   1: RPS 1.000 | matching pennies with outside option 0.500
+
+   Entropy budget h (bits): W(h) = min over pi with H(pi)<=h of max_a u(a, pi), RPS
+   h=0.000: one-shot edge 1.000 | repeated-play rate (convexified, Neyman-Okada) 1.000
+   h=0.500: one-shot edge 0.780 | repeated-play rate (convexified, Neyman-Okada) 0.638
+   h=0.918: one-shot edge 0.337 | repeated-play rate (convexified, Neyman-Okada) 0.336
+   h=1.250: one-shot edge 0.262 | repeated-play rate (convexified, Neyman-Okada) 0.168
+   h=1.585: one-shot edge 0.000 | repeated-play rate (convexified, Neyman-Okada) 0.000
+   convex-hull vertices: [(0.0, 1.0), (0.922, 0.333), (1.585, 0.0)]
+
+2. Hidden context as a stock: 8 bits of persistent context, temperature 0, T rounds of RPS
+   simulator's average edge per round: {5: 0.0, 10: 0.421, 20: 0.711, 50: 0.884}
+
+3. Common-knowledge depth (pure-strategy simulation, RPS)
+   equal depth 1 vs 1: value -0.0000
+   deeper by one: value 1.0000 | deeper by two: value 1.0000
+
+4. Hidden depth as a decoy ladder: a known-deeper simulator vs an opponent whose depth ~ p
+   uniform over K=1 levels: 1.0000 (ladder-game value 1.0000)
+   uniform over K=2 levels: 0.5000 (ladder-game value 0.5000)
+   uniform over K=3 levels: 0.0000 (ladder-game value -0.0000)
+   uniform over K=4 levels: 0.2500 (ladder-game value 0.2500)
+   uniform over K=5 levels: 0.2000
+   uniform over K=6 levels: 0.0000
+   uniform over K=7 levels: 0.1429
+   uniform over K=8 levels: 0.1250
+   uniform over K=9 levels: 0.0000
+   geometric hazard 0.900: 0.8000 (14 rungs, truncated mass 0.000) | closed form 0.8000
+   geometric hazard 0.800: 0.6000 (14 rungs, truncated mass 0.000) | closed form 0.6000
+   geometric hazard 0.667: 0.3333 (14 rungs, truncated mass 0.000) | closed form 0.3333
+   geometric hazard 0.600: 0.2720 (14 rungs, truncated mass 0.000) | closed form 0.2667
+   geometric hazard 0.500: 0.1667 (14 rungs, truncated mass 0.000) | closed form 0.1667
+   geometric hazard 0.400: 0.0671 (14 rungs, truncated mass 0.001) | closed form 0.0667
+   geometric hazard 0.333: 0.0011 (14 rungs, truncated mass 0.003) | closed form 0.0000
+   geometric hazard 0.200: 0.0003 (14 rungs, truncated mass 0.044) | closed form 0.0000
+
+5. Two private types: share s can simulate one level, 1-s cannot (symmetric equilibrium, RPS)
+   s=0.10: simulators' edge over non-simulators 1.0000  (range over optimal rung-1 strategies [1.0000, 1.0000])
+   s=0.30: simulators' edge over non-simulators 1.0000  (range over optimal rung-1 strategies [1.0000, 1.0000])
+   s=0.34: simulators' edge over non-simulators 0.6667  (range over optimal rung-1 strategies [0.6667, 0.6667])
+   s=0.50: simulators' edge over non-simulators 0.6667  (range over optimal rung-1 strategies [0.6667, 0.6667])
+   s=0.65: simulators' edge over non-simulators 0.6667  (range over optimal rung-1 strategies [0.6667, 0.6667])
+   s=0.68: simulators' edge over non-simulators 0.0000  (range over optimal rung-1 strategies [-0.0000, 0.0000])
+   s=0.80: simulators' edge over non-simulators 0.0000  (range over optimal rung-1 strategies [-0.0000, 0.0000])
+   s=0.95: simulators' edge over non-simulators 0.0000  (range over optimal rung-1 strategies [-0.0000, 0.0000])
+   s=0.8, own rung-0 = R, opponent's rung-0 = P: rung-1 strategy [0.1667 0.4167 0.4167]; closed form [0.1666666666666667, 0.4166666666666667, 0.4166666666666667]
+   three equally likely private levels: deeper-agent edge 0.272 (closest-to-uniform selection) vs 0.667 (vertex selection): not pinned down
+
+6. PD ladder, G=3: best reply to a ladder that copies the opponent's level below (FairBot)
+   hazard 0.500 (threshold 1-1/G = 0.667): defect at rungs [9]
+   hazard 0.657 (threshold 1-1/G = 0.667): defect at rungs [9]
+   hazard 0.677 (threshold 1-1/G = 0.667): defect at rungs [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+   hazard 0.800 (threshold 1-1/G = 0.667): defect at rungs [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+   (the last rung always defects: truncation is a known ceiling)
+   trigger strategies (defect at every higher rung after any defection): first defection at rung k gains P(cap>=k) - G*P(cap>k)
+   hazard 0.6: largest deviation gain over rungs 0..19 = -0.0000  (cooperation holds iff hazard <= 1-1/G = 0.667)
+   hazard 0.7: largest deviation gain over rungs 0..19 = +0.1000  (cooperation holds iff hazard <= 1-1/G = 0.667)
+   similarity-based example: responsiveness d(P2 coop)/d(P1 coop) = 0.500  ->  G x 0.5 >= 1  <=>  G >= 2
+
+7. Costly depth race (deeper wins +1/-1, tie 0, cost c per level, pure-strategy simulation)
+   c=0.8: depths 0..2, mean depth 1.0, payoff on support -0.800, best deviation -0.800, expected spend 0.800
+   c=0.5: depths 0..2, mean depth 1.0, payoff on support -0.500, best deviation -0.500, expected spend 0.500
+   c=0.3: depths 0..6, mean depth 3.0, payoff on support -0.900, best deviation -0.900, expected spend 0.900
+   c=0.1: depths 0..18, mean depth 9.0, payoff on support -0.900, best deviation -0.900, expected spend 0.900
+   c=0.03: depths 0..66, mean depth 33.0, payoff on support -0.990, best deviation -0.990, expected spend 0.990
+   c >= 1: depth 0 is an equilibrium (deviation gains 1 - c <= 0)
+
+8. Level-averaging in biased RPS (rock beats scissors pays 2); Nash = [0.25 0.5  0.25]
+   K=    3: exploitability of level mixture: level-k 0.333 | best-respond to all lower levels (fictitious play) 0.333
+   K=   30: exploitability of level mixture: level-k 0.333 | best-respond to all lower levels (fictitious play) 0.133
+   K=  300: exploitability of level mixture: level-k 0.333 | best-respond to all lower levels (fictitious play) 0.043
+   K= 3000: exploitability of level mixture: level-k 0.333 | best-respond to all lower levels (fictitious play) 0.012
+
+9. Trust game (Kovarik et al. Fig. 1), free simulation of Bobble
+   pure-strategy simulation: (Alice, Bobble) = (25, 25)
+   mixed-strategy simulation: Bobble defects w.p. 0.20; (Alice, Bobble) = (0, 50)

@@ -1,0 +1,17 @@
+Uniform prior over K private depth levels, symmetric players
+  K=2: edge 0.6667 (closest-to-uniform) | 0.6667 (vertex) | per level, closest-to-uniform: [0.667] | game value -0.000000 | 0.1s
+  K=3: edge 0.2716 (closest-to-uniform) | 0.6667 (vertex) | per level, closest-to-uniform: [0.185 0.315] | game value -0.000000 | 0.4s
+  K=4: edge 0.0062 (closest-to-uniform) | 0.1667 (vertex) | per level, closest-to-uniform: [0.037 0.    0.   ] | game value -0.000000 | 1.2s
+  K=5: edge 0.0704 (closest-to-uniform) | 0.1667 (vertex) | per level, closest-to-uniform: [0.037 0.    0.    0.167] | game value -0.000000 | 2.8s
+  K=6: edge 0.0967 (closest-to-uniform) | 0.5333 (vertex) | per level, closest-to-uniform: [-0.     0.021  0.05   0.116  0.159] | game value -0.000000 | 6.7s
+
+Geometric prior truncated to 5 levels, p(k) proportional to (1 - eps)^k, closest-to-uniform selection
+  eps=0.9: edge 0.9900 | per level: [1.    0.909 0.901 0.9  ] | game value -0.000000
+  eps=0.8: edge 0.9603 | per level: [1.    0.833 0.806 0.801] | game value -0.000000
+  eps=0.7: edge 0.9122 | per level: [1.    0.769 0.719 0.706] | game value -0.000000
+  eps=0.6: edge 0.5687 | per level: [0.667 0.464 0.463 0.444] | game value -0.000000
+  eps=0.5: edge 0.5161 | per level: [0.667 0.444 0.381 0.356] | game value -0.000000
+  eps=0.4: edge 0.4705 | per level: [0.667 0.417 0.341 0.357] | game value -0.000000
+  eps=0.3: edge 0.4087 | per level: [0.667 0.392 0.304 0.263] | game value -0.000000
+  eps=0.2: edge 0.0139 | per level: [-0.     0.    -0.025  0.076] | game value -0.000000
+  eps=0.1: edge 0.0960 | per level: [ 0.433 -0.023 -0.011  0.137] | game value -0.000000
