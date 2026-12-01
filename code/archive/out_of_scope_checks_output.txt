@@ -1,0 +1,26 @@
+1. Value of resolution, one-sided simulation of a zero-sum game
+   q=   0: RPS 0.000 | matching pennies with outside option 0.000
+   q=0.25: RPS 0.250 | matching pennies with outside option 0.250
+   q= 0.5: RPS 0.500 | matching pennies with outside option 0.500
+   q=0.75: RPS 0.750 | matching pennies with outside option 0.500
+   q=   1: RPS 1.000 | matching pennies with outside option 0.500
+
+   Entropy budget h (bits): W(h) = min over pi with H(pi)<=h of max_a u(a, pi), RPS
+   h=0.000: one-shot edge 1.000 | repeated-play rate (convexified, Neyman-Okada) 1.000
+   h=0.500: one-shot edge 0.780 | repeated-play rate (convexified, Neyman-Okada) 0.638
+   h=0.918: one-shot edge 0.337 | repeated-play rate (convexified, Neyman-Okada) 0.336
+   h=1.250: one-shot edge 0.262 | repeated-play rate (convexified, Neyman-Okada) 0.168
+   h=1.585: one-shot edge 0.000 | repeated-play rate (convexified, Neyman-Okada) 0.000
+   convex-hull vertices: [(0.0, 1.0), (0.922, 0.333), (1.585, 0.0)]
+
+   Trust game (Kovarik et al. 2024, Fig. 1), free simulation that shows only Bobble's mixed strategy
+   Bobble defects w.p. 0.20; (Alice, Bobble) = (0, 50)
+
+2. Hidden context as a stock: 8 bits of persistent context, temperature 0, T rounds of RPS
+   simulator's average edge per round: {5: 0.0, 10: 0.421, 20: 0.711, 50: 0.884}
+
+3. Level-averaging in biased RPS (rock beating scissors pays 2); equilibrium = [0.25 0.5  0.25]
+   K=    3: what a best reply earns against the average of the levels: each level beats the level below 0.333 | each level beats the average of all lower levels (fictitious play) 0.333
+   K=   30: what a best reply earns against the average of the levels: each level beats the level below 0.333 | each level beats the average of all lower levels (fictitious play) 0.133
+   K=  300: what a best reply earns against the average of the levels: each level beats the level below 0.333 | each level beats the average of all lower levels (fictitious play) 0.043
+   K= 3000: what a best reply earns against the average of the levels: each level beats the level below 0.333 | each level beats the average of all lower levels (fictitious play) 0.012

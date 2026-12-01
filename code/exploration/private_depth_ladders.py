@@ -3,7 +3,7 @@ Exploratory runs: private recursion depth with three or more depth levels (rock-
 
 These are NOT clean results. With three or more symmetric private levels the stage games have
 several optimal strategies, and how the surplus splits across depth types depends on which one
-is selected (see the caveats in ../../docs/executive-summary.md). Two selection rules are compared:
+is selected (see result 2(c) in ../../docs/model-and-results.md). Two selection rules are compared:
   closest-to-uniform   the optimal stage strategy nearest the uniform mixture
   vertex               whichever vertex the LP solver returns
 

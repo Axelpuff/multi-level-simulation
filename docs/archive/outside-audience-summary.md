@@ -1,5 +1,7 @@
 # Games between agents that can simulate each other: model and main results
 
+> **Superseded.** This is the 19 November 2026 version, kept for reference. The current write-up is [../model-and-results.md](../model-and-results.md).
+
 > Markdown copy of [Games between agents that can simulate each other: model and main results](https://claude.ai/artifact/LALXA8DqPQrmV1bfGVvVrf), taken 19 Nov 2026.
 
 Nov 19, 2026 · Axel Soderquist

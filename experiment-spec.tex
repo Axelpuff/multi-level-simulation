@@ -1,0 +1,147 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+
+\title{2360: experiment specification}
+\author{Axel Soderquist}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Purpose}
+
+We want to see whether LLM agents reproduce the equilibria that the theory predicts, when they are given the game and a way to simulate each other but not the theory. This document specifies an implementation that mirrors the model closely enough for that comparison to mean something. The theory is in \texttt{docs/model-and-results.md} in the \texttt{multi-level-simulation} repository.
+
+\section{The model in brief}
+
+Each player has a package of strategies, one per level. The level-0 strategy is what the player does if it cannot simulate at all. The level-$k$ strategy is what it does when it is handed the realised actions of both players at every level below $k$, including its own.
+
+Three features of the model matter for the implementation.
+
+\begin{itemize}
+\item There is one realised action per player per level. Everyone who looks at ``player A at level 2'' sees the same action, and if A's depth is 2, that action is A's real move.
+\item A player's \emph{depth} is the level whose action counts. Depths are private: a player does not know its opponent's depth.
+\item A call at level $k$ cannot tell whether it is the player's real move or a simulation being shown to a deeper opponent.
+\end{itemize}
+
+\section{Running one match}
+
+\begin{enumerate}
+\item Draw each player's depth independently from the depth distribution of the condition (Section~\ref{sec:conditions}). Do not show the depths to the agents.
+\item For $k = 0, 1, 2, \dots$ up to the larger of the two depths, call each agent once at level $k$ and store its action. Never sample a second action for the same player and level.
+\item Show a level-$k$ call both players' stored actions at every level below $k$.
+\item Score each player by its stored action at its own depth.
+\end{enumerate}
+
+The stored actions stand in for recursive simulation. An equivalent design gives each call a tool \texttt{simulate(player, level)} that returns the stored action and creates it on first use. Either works, as long as each player and level is sampled exactly once. A match costs two calls per level.
+
+\section{The prompt for a level-$k$ call}
+
+The prompt must be word for word the same whether the call turns out to be the player's real move or only a simulation. It contains four things.
+
+\begin{itemize}
+\item The game and its payoffs.
+\item The level number $k$, and both players' actions at levels $0$ to $k-1$.
+\item The depth rules, stated as facts:
+\begin{quote}
+Your action here is your real move if your depth is exactly $k$. If your opponent's depth is greater than $k$, it sees this action before choosing. [The depth distribution of the condition.]
+\end{quote}
+\item A request for one action.
+\end{itemize}
+
+It must not contain the theory, the predictions, or the player's own depth.
+
+\section{Conditions and predictions}
+\label{sec:conditions}
+
+The predictions are for rational players in equilibrium. Whether the agents match them is what we are measuring.
+
+\subsection{Prisoner's dilemma}
+
+Cooperating gives the other player 3 points and defecting gives yourself 1 point. So the payoffs are $(3,3)$ if both cooperate, $(1,1)$ if both defect, and $(4,0)$ for a defector against a cooperator.
+
+Depths: whatever level a player has reached, there is probability $d$ that its depth is higher. Do not cap the depth; its average is $d/(1-d)$. The prompt states $d$.
+
+\begin{center}
+\begin{tabular}{p{0.42\textwidth}p{0.48\textwidth}}
+\hline
+Condition & Prediction \\
+\hline
+$d = 0.2$ & Defect at every level. This is the only equilibrium. \\
+$d = 0.5$ & Cooperation can be sustained: cooperate unless a lower level shows a defection. \\
+$d = 0.8$ & Cooperation can be sustained, in the same way. \\
+Control: depth is 0, 1 or 2, and the prompt says so & Defect at every level. This is the only equilibrium. \\
+\hline
+\end{tabular}
+\end{center}
+
+The threshold for sustaining cooperation is $d \ge 1/3$. Always defecting is an equilibrium at every $d$, so above the threshold the theory allows cooperation but does not force it. The sharp predictions are defection at $d = 0.2$ and in the control, where the known top level is what removes cooperation.
+
+\subsection{Rock-paper-scissors}
+
+A win is $+1$, a loss $-1$ and a tie $0$.
+
+Depths: each player's depth is 1 with probability $s$ and 0 otherwise. The prompt states $s$.
+
+\begin{center}
+\begin{tabular}{p{0.13\textwidth}p{0.27\textwidth}p{0.48\textwidth}}
+\hline
+Condition & Depth 1 vs.\ depth 0 & What a depth-1 player does \\
+\hline
+$s = 0.2$ & Average payoff $1$ & Beats the opponent's level-0 move \\
+$s = 0.5$ & Average payoff $2/3$ & Mixes between beating it and repeating it \\
+$s = 0.8$ & Average payoff $0$ & Ignores it; plays its own level-0 move $1/6$ of the time \\
+\hline
+\end{tabular}
+\end{center}
+
+Level-0 play should be uniform in every condition. As a control, tell both agents both depths: with depths $(1,0)$ the deeper player should always win, and with equal depths the average payoff should be $0$.
+
+\section{Extension: unreliable simulation}
+
+Here a simulation is correct only with probability $q$. Use the prisoner's dilemma. After the two actions at a level are stored, each is replaced with probability $1-q$ in the record shown to all higher levels. Both players' higher levels see the same record. Payoffs still use the true stored action. The prompt states $q$ and the failure type.
+
+There are two failure types, and they should be run separately.
+
+\begin{itemize}
+\item Type I: the action is replaced by ``cooperate'', so a failure can only hide a defection.
+\item Type II: the action is replaced by a uniformly random action, so a failure can also create a false defection.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{p{0.46\textwidth}lll}
+\hline
+Failure type and $q$ & $d = 0.2$ & $d = 0.6$ & $d = 0.9$ \\
+\hline
+Type I, $q = 0.9$ (needs $d \ge 0.36$) & No & Yes & Yes \\
+Type I, $q = 0.5$ (needs $d \ge 0.50$) & No & Yes & Yes \\
+Type II, $q = 0.9$ (needs $d \ge 0.38$) & No & Yes & Yes \\
+Type II, $q = 0.5$ (needs $d \ge 0.76$) & No & No & Yes \\
+\hline
+\end{tabular}
+\end{center}
+
+The table says whether cooperation can be sustained by the rule ``cooperate until a lower level shows a defection''. At $d = 0.2$ defection is the only equilibrium. In the other ``No'' cell that rule fails, but we have not ruled out more forgiving rules.
+
+Under type II one false defection ends cooperation at every level above it, so a player of depth $k$ following the rule cooperates with probability $((1+q)/2)^{2k}$.
+
+\section{What to record}
+
+\begin{itemize}
+\item For every call: match, condition, player, level, the lower-level actions shown, and the action chosen.
+\item For every match: both depths, both real moves, and both payoffs.
+\end{itemize}
+
+From these we want the action frequencies at each level, the average payoff for each pair of depths, and in the prisoner's dilemma the cooperation rate before and after a lower level shows a defection.
+
+\section{Practical notes}
+
+\begin{itemize}
+\item Run about 200 matches per condition. That gives roughly $\pm 7$ percentage points on a rate.
+\item Start with the same model on both sides, at its default temperature.
+\item Measure the level-0 distribution in rock-paper-scissors before anything else. Language models are poor at uniform randomness, and the rock-paper-scissors predictions assume level 0 can be uniform. If it is far off, give each call a fresh random number in its prompt to use as a die.
+\item Check that the prompt for a given level and condition is identical across real and simulated calls. This is the easiest thing to get wrong.
+\end{itemize}
+
+\end{document}

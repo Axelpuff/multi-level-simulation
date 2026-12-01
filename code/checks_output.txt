@@ -1,81 +1,157 @@
-1. Value of resolution, one-sided simulation of a zero-sum game
-   q=   0: RPS 0.000 | matching pennies with outside option 0.000
-   q=0.25: RPS 0.250 | matching pennies with outside option 0.250
-   q= 0.5: RPS 0.500 | matching pennies with outside option 0.500
-   q=0.75: RPS 0.750 | matching pennies with outside option 0.500
-   q=   1: RPS 1.000 | matching pennies with outside option 0.500
+1. KNOWN DEPTHS
+   RPS, levels game:
+     equal depth (1 vs 1): value +0.0000
+     deeper by one (1 vs 0): value +1.0000 | deeper by two (2 vs 0): value +1.0000
+   Trust game (Alice, Bobble):
+     Alice one level deeper (she sees Bobble's actual move): trust, cooperate -> (25, 25)
+     Bobble one level deeper (he sees Alice's actual move): walk out -> (0, 0)
+     equal depth, outcomes of the pure equilibria of the base game: ['walk out -> (0, 0)']
+   Prisoner's Dilemma, G = 3:
+     one player a level deeper: defect, defect -> (1, 1)
+     equal depth, pure equilibria of the base game: [('defect', 'defect', '(1, 1)')]
 
-   Entropy budget h (bits): W(h) = min over pi with H(pi)<=h of max_a u(a, pi), RPS
-   h=0.000: one-shot edge 1.000 | repeated-play rate (convexified, Neyman-Okada) 1.000
-   h=0.500: one-shot edge 0.780 | repeated-play rate (convexified, Neyman-Okada) 0.638
-   h=0.918: one-shot edge 0.337 | repeated-play rate (convexified, Neyman-Okada) 0.336
-   h=1.250: one-shot edge 0.262 | repeated-play rate (convexified, Neyman-Okada) 0.168
-   h=1.585: one-shot edge 0.000 | repeated-play rate (convexified, Neyman-Okada) 0.000
-   convex-hull vertices: [(0.0, 1.0), (0.922, 0.333), (1.585, 0.0)]
+2. PRIVATE DEPTH IN RPS
+   (a) Uncertain simulation access: share s of agents have depth 1, the rest depth 0
+     s=0.10: edge of depth-1 over depth-0 agents 1.0000   (range over all optimal level-1 rules, given uniform level 0: [1.0000, 1.0000])
+     s=0.30: edge of depth-1 over depth-0 agents 1.0000   (range over all optimal level-1 rules, given uniform level 0: [1.0000, 1.0000])
+     s=0.34: edge of depth-1 over depth-0 agents 0.6667   (range over all optimal level-1 rules, given uniform level 0: [0.6667, 0.6667])
+     s=0.50: edge of depth-1 over depth-0 agents 0.6667   (range over all optimal level-1 rules, given uniform level 0: [0.6667, 0.6667])
+     s=0.65: edge of depth-1 over depth-0 agents 0.6667   (range over all optimal level-1 rules, given uniform level 0: [0.6667, 0.6667])
+     s=0.68: edge of depth-1 over depth-0 agents 0.0000   (range over all optimal level-1 rules, given uniform level 0: [0.0000, 0.0000])
+     s=0.80: edge of depth-1 over depth-0 agents 0.0000   (range over all optimal level-1 rules, given uniform level 0: [0.0000, 0.0000])
+     s=0.95: edge of depth-1 over depth-0 agents 0.0000   (range over all optimal level-1 rules, given uniform level 0: [0.0000, 0.0000])
+     s=0.8, own level-0 move R, opponent's level-0 move P: level-1 rule plays (R, P, S) with [0.167 0.417 0.417]; formula: own move with (3s-2)/(3s) = 0.167, each other with 0.417
+   (b) One informed side: player 1 is known to be deeper and sees player 2's move at every level, not which is actual
+     K=1 equally likely levels: edge 1.0000, a best sequence R (levels-game value 1.0000)
+     K=2 equally likely levels: edge 0.5000, a best sequence RP (levels-game value 0.5000)
+     K=3 equally likely levels: edge 0.0000, a best sequence RPS (levels-game value 0.0000)
+     K=4 equally likely levels: edge 0.2500, a best sequence RRPS (levels-game value 0.2500)
+     K=5 equally likely levels: edge 0.2000, a best sequence RRPPS
+     K=6 equally likely levels: edge 0.0000, a best sequence RRPPSS
+     K=7 equally likely levels: edge 0.1429, a best sequence RRRPPSS
+     K=8 equally likely levels: edge 0.1250, a best sequence RRRPPPSS
+     K=9 equally likely levels: edge 0.0000, a best sequence RRRPPPSSS
+     geometric: player 2's depth is k with probability eps (1 - eps)^k, cut off at 14 levels
+     eps=0.200: edge 0.0003 (about 0); a best sequence RSSPPPRP...; mass cut off 0.044
+     eps=0.250: edge 0.0003 (about 0); a best sequence RSPPSPSR...; mass cut off 0.018
+     eps=0.333: edge 0.0011 (eps - 1/3 = 0.0000); a best sequence RPSPSSSS...; mass cut off 0.003
+     eps=0.400: edge 0.0671 (eps - 1/3 = 0.0667); a best sequence RSPSPPPP...; mass cut off 0.001
+     eps=0.500: edge 0.1667 (eps - 1/3 = 0.1667); a best sequence RSPSPSPS...; mass cut off 0.000
+     eps=0.600: edge 0.2720 (no formula); a best sequence RSSPPPPP...; mass cut off 0.000
+     eps=0.667: edge 0.3333 (2 eps - 1 = 0.3333); a best sequence RSSSSSSS...; mass cut off 0.000
+     eps=0.800: edge 0.6000 (2 eps - 1 = 0.6000); a best sequence RSSSSSSS...; mass cut off 0.000
+     eps=0.900: edge 0.8000 (2 eps - 1 = 0.8000); a best sequence RSSSSSSS...; mass cut off 0.000
+   (c) Three equally likely private levels on both sides: two equilibria with different splits
+     Equilibrium A (stage strategy closest to uniform)
+       payoff to the row depth against the column depth (depths 0, 1, 2):
+         +0.000  -0.185  -0.309
+         +0.185  +0.000  -0.321
+         +0.309  +0.321  +0.000
+       value +0.000000; best any other sequence of rules can do against it: player 1 +0.000000, player 2 +0.000000
+       level-0 rule (R, P, S): [0.333 0.333 0.333]
+       level-1 rule after both played R at level 0: [0.    0.333 0.667]
+     Equilibrium B (whichever corner the LP returns)
+       payoff to the row depth against the column depth (depths 0, 1, 2):
+         +0.000  -1.000  -1.000
+         +1.000  +0.000  +0.000
+         +1.000  +0.000  +0.000
+       value +0.000000; best any other sequence of rules can do against it: player 1 +0.000000, player 2 +0.000000
+       level-0 rule (R, P, S): [1. 0. 0.]
+       level-1 rule after both played R at level 0: [0. 1. 0.]
+       level-2 rule after both played R then P: [0. 1. 0.]
+       level-0 stage game including later play: largest absolute entry 3.3e-13 (all zero = any level-0 rule is optimal)
+       a depth-0 agent choosing for itself would switch to P: opponent's level-1 rule then plays [0. 1. 0.], so it earns at least +0.000 instead of -0.667
 
-2. Hidden context as a stock: 8 bits of persistent context, temperature 0, T rounds of RPS
-   simulator's average edge per round: {5: 0.0, 10: 0.421, 20: 0.711, 50: 0.884}
+3. PRIVATE DEPTH IN THE TRUST GAME
+   (a) Share s of Alices can simulate Bobble (private). t = blind Alice's trust probability, g = Bobble's cooperation probability
+     s=0.200: t=0.050, g=0.80, equilibrium: True; payoffs: simulating Alice 20.0, blind Alice 0.0, Bobble 6.0; pure equilibria (t, g): []
+     s=0.500: t=0.200, g=0.80, equilibrium: True; payoffs: simulating Alice 20.0, blind Alice 0.0, Bobble 15.0; pure equilibria (t, g): []
+     s=0.800: t=0.800, g=0.80, equilibrium: True; payoffs: simulating Alice 20.0, blind Alice 0.0, Bobble 24.0; pure equilibria (t, g): []
+     s=0.833: t=1.000, g=1.00, equilibrium: True; payoffs: simulating Alice 25.0, blind Alice 25.0, Bobble 25.0; pure equilibria (t, g): [(1.0, 1.0)]
+     s=0.900: t=1.000, g=1.00, equilibrium: True; payoffs: simulating Alice 25.0, blind Alice 25.0, Bobble 25.0; pure equilibria (t, g): [(1.0, 1.0)]
+   (b) With probability a the actual Bobble is deeper than Alice's simulation: his shallow copy cooperates, he defects
+     a=0.00: Alice's payoff from trusting after seeing 'cooperate' +25.00 -> trust
+     a=0.10: Alice's payoff from trusting after seeing 'cooperate' +12.50 -> trust
+     a=0.20: Alice's payoff from trusting after seeing 'cooperate' +0.00 -> trust
+     a=0.21: Alice's payoff from trusting after seeing 'cooperate' -1.25 -> walk out, payoffs (0, 0)
+     a=0.50: Alice's payoff from trusting after seeing 'cooperate' -37.50 -> walk out, payoffs (0, 0)
 
-3. Common-knowledge depth (pure-strategy simulation, RPS)
-   equal depth 1 vs 1: value -0.0000
-   deeper by one: value 1.0000 | deeper by two: value 1.0000
+4. COOPERATION IN THE PD WITH PRIVATE DEPTH (G = 3)
+   Copy rule (cooperate at level 0, then copy the opponent's level below): best reply by brute force over 10 levels
+     d=0.500 (needs d >= 1/G = 0.333): best reply defects at levels [9]
+     d=0.343 (needs d >= 1/G = 0.333): best reply defects at levels [9]
+     d=0.323 (needs d >= 1/G = 0.333): best reply defects at levels [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+     d=0.200 (needs d >= 1/G = 0.333): best reply defects at levels [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+     (level 9 always defects: cutting off at 10 levels creates a known top level)
+   Trigger rule (cooperate until any lower level shows a defection): gain from defecting at level k and above,
+   per unit of the chance of reaching level k: [P(L>=k) - G P(L>k)] / P(L>=k)
+     d=0.4: between -0.2000 and -0.2000 over levels 0..19  (1 - G d = -0.2000)
+     d=0.3: between +0.1000 and +0.1000 over levels 0..19  (1 - G d = +0.1000)
+   Similarity-based example (heuristic link): my defection lowers the opponent's cooperation at rate 0.500, so G x 0.5 >= 1 <=> G >= 2
 
-4. Hidden depth as a decoy ladder: a known-deeper simulator vs an opponent whose depth ~ p
-   uniform over K=1 levels: 1.0000 (ladder-game value 1.0000)
-   uniform over K=2 levels: 0.5000 (ladder-game value 0.5000)
-   uniform over K=3 levels: 0.0000 (ladder-game value -0.0000)
-   uniform over K=4 levels: 0.2500 (ladder-game value 0.2500)
-   uniform over K=5 levels: 0.2000
-   uniform over K=6 levels: 0.0000
-   uniform over K=7 levels: 0.1429
-   uniform over K=8 levels: 0.1250
-   uniform over K=9 levels: 0.0000
-   geometric hazard 0.900: 0.8000 (14 rungs, truncated mass 0.000) | closed form 0.8000
-   geometric hazard 0.800: 0.6000 (14 rungs, truncated mass 0.000) | closed form 0.6000
-   geometric hazard 0.667: 0.3333 (14 rungs, truncated mass 0.000) | closed form 0.3333
-   geometric hazard 0.600: 0.2720 (14 rungs, truncated mass 0.000) | closed form 0.2667
-   geometric hazard 0.500: 0.1667 (14 rungs, truncated mass 0.000) | closed form 0.1667
-   geometric hazard 0.400: 0.0671 (14 rungs, truncated mass 0.001) | closed form 0.0667
-   geometric hazard 0.333: 0.0011 (14 rungs, truncated mass 0.003) | closed form 0.0000
-   geometric hazard 0.200: 0.0003 (14 rungs, truncated mass 0.044) | closed form 0.0000
+5. UNRELIABLE SIMULATION IN THE PD (G = 3; trigger rule; both players see the same record of each level)
+   Failure type I: a failed simulation shows nothing incriminating (the record reads 'cooperate' or is blank)
+     q=1   : cooperation needs d >= 0.3333; formula 1/(1+q(G-1)) = 0.3333; share of agents who actually cooperate at d=0.9: 1.000
+     q=0.9 : cooperation needs d >= 0.3571; formula 1/(1+q(G-1)) = 0.3571; share of agents who actually cooperate at d=0.9: 1.000
+     q=0.75: cooperation needs d >= 0.4000; formula 1/(1+q(G-1)) = 0.4000; share of agents who actually cooperate at d=0.9: 1.000
+     q=0.5 : cooperation needs d >= 0.5000; formula 1/(1+q(G-1)) = 0.5000; share of agents who actually cooperate at d=0.9: 1.000
+     q=0.25: cooperation needs d >= 0.6667; formula 1/(1+q(G-1)) = 0.6667; share of agents who actually cooperate at d=0.9: 1.000
+     q=0.1 : cooperation needs d >= 0.8333; formula 1/(1+q(G-1)) = 0.8333; share of agents who actually cooperate at d=0.9: 1.000
+   Failure type II: a failed simulation records a random action, so false 'defect' readings occur
+     q=1   : cooperation needs d >= 0.3333; formula 0.3333; share who actually cooperate: d=0.5 1.000, d=0.9 1.000 (formula 1.000)
+     q=0.9 : cooperation needs d >= 0.3828; formula 0.3828; share who actually cooperate: d=0.5 0.911, d=0.9 0.533 (formula 0.533)
+     q=0.75: cooperation needs d >= 0.4812; formula 0.4812; share who actually cooperate: d=0.5 0.810, d=0.9 0.322 (formula 0.322)
+     q=0.5 : cooperation needs d >= 0.7619; formula 0.7619; share who actually cooperate: d=0.5 0.696, d=0.9 0.203 (formula 0.203)
+     q=0.4 : cooperation needs d >= 0.9524; formula 0.9524; share who actually cooperate: d=0.5 0.662, d=0.9 0.179 (formula 0.179)
+     q=0.3 : no d up to 0.999 supports cooperation; formula 1.2308 (above 1: impossible); share who actually cooperate: d=0.5 0.634, d=0.9 0.161 (formula 0.161)
+   Failure type II: smallest q for which any d works (from the formula):
+     G=2: q > 0.535
+     G=3: q > 0.380
+     G=5: q > 0.246
+     G=10: q > 0.133
+   Copy rule with reliability q: net gain from one extra defection, per unit of weight, is 1 - G d q
+     q=1, d=0.5: -0.500
+     q=0.75, d=0.5: -0.125
+     q=0.5, d=0.5: +0.250
+     q=0.5, d=0.9: -0.350
 
-5. Two private types: share s can simulate one level, 1-s cannot (symmetric equilibrium, RPS)
-   s=0.10: simulators' edge over non-simulators 1.0000  (range over optimal rung-1 strategies [1.0000, 1.0000])
-   s=0.30: simulators' edge over non-simulators 1.0000  (range over optimal rung-1 strategies [1.0000, 1.0000])
-   s=0.34: simulators' edge over non-simulators 0.6667  (range over optimal rung-1 strategies [0.6667, 0.6667])
-   s=0.50: simulators' edge over non-simulators 0.6667  (range over optimal rung-1 strategies [0.6667, 0.6667])
-   s=0.65: simulators' edge over non-simulators 0.6667  (range over optimal rung-1 strategies [0.6667, 0.6667])
-   s=0.68: simulators' edge over non-simulators 0.0000  (range over optimal rung-1 strategies [-0.0000, 0.0000])
-   s=0.80: simulators' edge over non-simulators 0.0000  (range over optimal rung-1 strategies [-0.0000, 0.0000])
-   s=0.95: simulators' edge over non-simulators 0.0000  (range over optimal rung-1 strategies [-0.0000, 0.0000])
-   s=0.8, own rung-0 = R, opponent's rung-0 = P: rung-1 strategy [0.1667 0.4167 0.4167]; closed form [0.1666666666666667, 0.4166666666666667, 0.4166666666666667]
-   three equally likely private levels: deeper-agent edge 0.272 (closest-to-uniform selection) vs 0.667 (vertex selection): not pinned down
-
-6. PD ladder, G=3: best reply to a ladder that copies the opponent's level below (FairBot)
-   hazard 0.500 (threshold 1-1/G = 0.667): defect at rungs [9]
-   hazard 0.657 (threshold 1-1/G = 0.667): defect at rungs [9]
-   hazard 0.677 (threshold 1-1/G = 0.667): defect at rungs [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-   hazard 0.800 (threshold 1-1/G = 0.667): defect at rungs [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-   (the last rung always defects: truncation is a known ceiling)
-   trigger strategies (defect at every higher rung after any defection): first defection at rung k gains P(cap>=k) - G*P(cap>k)
-   hazard 0.6: largest deviation gain over rungs 0..19 = -0.0000  (cooperation holds iff hazard <= 1-1/G = 0.667)
-   hazard 0.7: largest deviation gain over rungs 0..19 = +0.1000  (cooperation holds iff hazard <= 1-1/G = 0.667)
-   similarity-based example: responsiveness d(P2 coop)/d(P1 coop) = 0.500  ->  G x 0.5 >= 1  <=>  G >= 2
-
-7. Costly depth race (deeper wins +1/-1, tie 0, cost c per level, pure-strategy simulation)
-   c=0.8: depths 0..2, mean depth 1.0, payoff on support -0.800, best deviation -0.800, expected spend 0.800
-   c=0.5: depths 0..2, mean depth 1.0, payoff on support -0.500, best deviation -0.500, expected spend 0.500
-   c=0.3: depths 0..6, mean depth 3.0, payoff on support -0.900, best deviation -0.900, expected spend 0.900
-   c=0.1: depths 0..18, mean depth 9.0, payoff on support -0.900, best deviation -0.900, expected spend 0.900
-   c=0.03: depths 0..66, mean depth 33.0, payoff on support -0.990, best deviation -0.990, expected spend 0.990
-   c >= 1: depth 0 is an equilibrium (deviation gains 1 - c <= 0)
-
-8. Level-averaging in biased RPS (rock beats scissors pays 2); Nash = [0.25 0.5  0.25]
-   K=    3: exploitability of level mixture: level-k 0.333 | best-respond to all lower levels (fictitious play) 0.333
-   K=   30: exploitability of level mixture: level-k 0.333 | best-respond to all lower levels (fictitious play) 0.133
-   K=  300: exploitability of level mixture: level-k 0.333 | best-respond to all lower levels (fictitious play) 0.043
-   K= 3000: exploitability of level mixture: level-k 0.333 | best-respond to all lower levels (fictitious play) 0.012
-
-9. Trust game (Kovarik et al. Fig. 1), free simulation of Bobble
-   pure-strategy simulation: (Alice, Bobble) = (25, 25)
-   mixed-strategy simulation: Bobble defects w.p. 0.20; (Alice, Bobble) = (0, 50)
+6. PRICE PER LEVEL AND FIRST-ACTOR BONUS
+   RPS depth game: each player privately picks a depth. The deeper one wins the base game (+e against -e, e = 1 unless stated),
+   the shallower one acted first and gets the bonus B (split at equal depth), and each pays c per level.
+   (a) No price, depth capped at 6: symmetric pure equilibria
+     B=0.5: everyone at depth [6]; with everyone at depth 6, a depth-0 agent gets -0.50 and a depth-6 agent +0.25
+     B=1.0: everyone at depth [6]; with everyone at depth 6, a depth-0 agent gets +0.00 and a depth-6 agent +0.50
+     B=1.9: everyone at depth [6]; with everyone at depth 6, a depth-0 agent gets +0.90 and a depth-6 agent +0.95
+     B=2.1: everyone at depth [0]; with everyone at depth 6, a depth-0 agent gets +1.10 and a depth-6 agent +1.05
+     B=3.0: everyone at depth [0]; with everyone at depth 6, a depth-0 agent gets +2.00 and a depth-6 agent +1.50
+   (b) With a price: mixed equilibrium in which neighbouring depths have total probability 2c/(2-B)
+     B=0, c=0.8: depths 0..2, mean depth 1.00, payoff at every depth used -0.800 to -0.800, best deviation -0.800, expected spend on depth 0.800, depth-0 condition c + B/2 >= 1: False
+     B=0, c=0.5: depths 0..2, mean depth 1.00, payoff at every depth used -0.500 to -0.500, best deviation -0.500, expected spend on depth 0.500, depth-0 condition c + B/2 >= 1: False
+     B=0, c=0.3: depths 0..6, mean depth 3.00, payoff at every depth used -0.900 to -0.900, best deviation -0.900, expected spend on depth 0.900, depth-0 condition c + B/2 >= 1: False
+     B=0, c=0.1: depths 0..18, mean depth 9.00, payoff at every depth used -0.900 to -0.900, best deviation -0.900, expected spend on depth 0.900, depth-0 condition c + B/2 >= 1: False
+     B=0, c=0.03: depths 0..66, mean depth 33.00, payoff at every depth used -0.990 to -0.990, best deviation -0.990, expected spend on depth 0.990, depth-0 condition c + B/2 >= 1: False
+     B=0.5, c=0.1: depths 0..14, mean depth 7.00, payoff at every depth used -0.450 to -0.450, best deviation -0.450, expected spend on depth 0.700, depth-0 condition c + B/2 >= 1: False
+     B=1.0, c=0.1: depths 0..8, mean depth 4.00, payoff at every depth used +0.100 to +0.100, best deviation +0.100, expected spend on depth 0.400, depth-0 condition c + B/2 >= 1: False
+     B=1.5, c=0.1: depths 0..4, mean depth 2.00, payoff at every depth used +0.550 to +0.550, best deviation +0.550, expected spend on depth 0.200, depth-0 condition c + B/2 >= 1: False
+     B=1.9, c=0.1: depths 0..0, mean depth 0.00, payoff at every depth used +0.950 to +0.950, best deviation +0.950, expected spend on depth 0.000, depth-0 condition c + B/2 >= 1: True
+     B=1.0, c=0.02: depths 0..48, mean depth 24.00, payoff at every depth used +0.020 to +0.020, best deviation +0.020, expected spend on depth 0.480, depth-0 condition c + B/2 >= 1: False
+     B=1.0, c=0.3: depths 0..2, mean depth 1.00, payoff at every depth used +0.200 to +0.200, best deviation +0.200, expected spend on depth 0.300, depth-0 condition c + B/2 >= 1: False
+     B=0, c=1.0: depths 0..0, mean depth 0.00, payoff at every depth used +0.000 to +0.000, best deviation +0.000, expected spend on depth 0.000, depth-0 condition c + B/2 >= 1: True
+     example distributions: {0.8: [0.2, 0.6, 0.2], 0.5: [0.5, 0.0, 0.5], 0.4: [0.2, 0.2, 0.2, 0.2, 0.2], 0.3: [0.1, 0.2, 0.1, 0.2, 0.1, 0.2, 0.1]}
+   (c) If the deeper player's edge is e: smallest bonus at which everyone staying at depth 0 is an equilibrium (no price, cap 6)
+     e=1.00: B = 2.00  (2e = 2.00)
+     e=0.50: B = 1.00  (2e = 1.00)
+     e=0.33: B = 0.67  (2e = 0.67)
+     e=0.20: B = 0.40  (2e = 0.40)
+   Trust game with a price c on Alice's simulation (Kovarik et al.'s model). g = Bobble's cooperation, sig = Alice's simulation probability
+     c= 0: Bobble defects 0.00, Alice simulates 0.833, Alice gets +25.00, Bobble +25.00, equilibrium: True
+     c= 7: Bobble defects 0.07, Alice simulates 0.833, Alice gets +16.25, Bobble +25.00, equilibrium: True
+     c=15: Bobble defects 0.15, Alice simulates 0.833, Alice gets +6.25, Bobble +25.00, equilibrium: True
+     c=20: Bobble defects 0.20, Alice simulates 0.833, Alice gets +0.00, Bobble +25.00, equilibrium: True
+     c=21: Bobble defects 0.21, Alice simulates 0.833, Alice gets -1.25, Bobble +25.00, equilibrium: False
+   Trust game with a first-actor bonus B instead (Alice gives up her half by waiting to simulate)
+     B= 0: Bobble defects 0.000 (same as price c = B/2 = 0), Alice's net gain over walking out +25.00, equilibrium: True
+     B=14: Bobble defects 0.070 (same as price c = B/2 = 7), Alice's net gain over walking out +16.25, equilibrium: True
+     B=30: Bobble defects 0.150 (same as price c = B/2 = 15), Alice's net gain over walking out +6.25, equilibrium: True
+     B=40: Bobble defects 0.200 (same as price c = B/2 = 20), Alice's net gain over walking out +0.00, equilibrium: True
+     B=42: Bobble defects 0.210 (same as price c = B/2 = 21), Alice's net gain over walking out -1.25, equilibrium: False

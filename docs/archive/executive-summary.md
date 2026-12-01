@@ -1,5 +1,7 @@
 # Generalized simulation equilibria — executive summary
 
+> **Superseded.** This is the 19 November 2026 version, kept for reference. The current write-up is [../model-and-results.md](../model-and-results.md).
+
 > Markdown copy of the "Summary" tab of [Generalized simulation equilibria — executive summary](https://claude.ai/artifact/4ttKtDfRe8KtAKr9dHuuhK), taken 19 Nov 2026. Proof sketches are in [derivations-and-checks.md](derivations-and-checks.md).
 
 Nov 19, 2026 · Axel Soderquist

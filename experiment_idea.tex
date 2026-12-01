@@ -1,0 +1,42 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+
+\title{2360}
+\author{Axel Soderquist}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+We introduce a new model where each agent has a package of ``higher level`` and ``lower level`` strategies. Intuitively player i's lowest level (L0) policy is their strategy if they couldn't do any simulation. Then their L1 policy is their strategy if they are handed the counterparty's L0 action, that is, what the counterparty is guaranteed to do if they are unable to simulate. (player i's L1 strategy also takes in its own realized L0 action, what it would do if it couldn't simulate.)
+
+In a game like RPS, having a higher simulation level (e.g., being L1 when your opponent is L0) gives you a decisive advantage. But by the nature of RPS, if your opponent's simulation level is unknown, even if you can simulate their realized actions you don't know which they will take, and they can cycle.
+
+In the prisoner's dilemma, this can add a cooperative equilibrium, which I don't have a firm grasp on yet, but essentially it approximates a cooperative equilibrium.
+
+There is a natural extension to empirical simulation, where you give the agents a tool that can actually call the opponent's API/weights to simulate them, then return the caller their result, and they can call at whatever level below them they desire.
+
+I think the best potential for simulations are:
+
+ % (I still think this is incoherent just ignore this for now)
+- some competitive symmetric game, like RPS (but maybe more complicated). Basically the whole point is that in RPS, you can't get any actual advantage unless you have foresight about the actual action your opponent will take. But there's also a problem where even if you know the bottom level action of the opponent (he'll play rock), you don't know what level of meta your opponent is at (he knows I'm looking at that about to play paper, so he'll play scissors, so I should play rock?), so it only gives you so much advantage.
+
+
+% (I think this is bad)
+One way to implement this is perhaps to build up the level strategies level-by level: e.g., you start an agent at level 0, see what actions it takes when you tell it the other agent can simulate but is at an unknown level, and build a distribution of its actions. Then you go up to level 1 and give it the simulate tool, which draws from the distribution we just found empirically, and we build up the L1 strategy. And so on, until we have an empirical strategy set for this game. We can also see what happens when the L0 action distribution is just initialized with (1,0,0), or other stuff.
+(This might not be loyal to the model? You might need to have the models explicitly write their package of strategies (and have it be a finite, small number of layers))
+
+- prisoner's dilemma, to see if we can reproduce something like the cooperative equilibrium. This would probably be something like the Oesterheld et al. 2023 paper from class.
+
+- Extensions to the above where the simulation is correct with probability q, and the agent knows this.
+
+- Other cooperative games, like the improv games. (which are just coordination games as defined by Blume and dispersion games as defined by Alpern.)
+
+The basic goal is basically to see whether agents, when given the tools (for a level 2 agent: "You can call the simulate tool to simulate your opponent at level n (minimum 0, maximum 1). For example, if you simulate your opponent at level 0, you will see their action if they cannot simulate. If you simulate your opponent at level 1, you will see their action if they simulate you and themselves at level 0") and the game (but not the theory and broader model), reproduce optimal play, or equilibria produced in the theory (see \texttt{docs/model-and-results.md}).
+
+
+
+\end{document}
