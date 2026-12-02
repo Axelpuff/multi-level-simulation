@@ -1,0 +1,40 @@
+% How each model turns the 1-12 random number into a level-0 move in RPS.
+% One small stacked bar per (model, number): rock | paper | scissors, left to right.
+% Counts are level-0 calls pooled over RPS-0.2, RPS-0.5 and RPS-0.8 in data/raw/
+% (1,200 calls for Haiku, 600 for each of the other two).
+\begin{tikzpicture}[x=1in, y=1in]
+  \def\cellw{0.82}\def\cellh{0.36}\def\gap{0.075}\def\rowstep{0.5}\def\labw{2.75}
+  % \diecell{row}{number}{rock}{paper}{scissors}
+  \newcommand{\diecell}[5]{%
+    \pgfmathsetmacro{\tot}{#3+#4+#5}
+    \pgfmathsetmacro{\xa}{\labw+(#2-1)*(\cellw+\gap)}
+    \pgfmathsetmacro{\xb}{\xa+\cellw*#3/\tot}
+    \pgfmathsetmacro{\xc}{\xb+\cellw*#4/\tot}
+    \pgfmathsetmacro{\xd}{\xa+\cellw}
+    \pgfmathsetmacro{\yb}{-#1*\rowstep}
+    \fill[ink!78]     (\xa,\yb) rectangle (\xb,\yb+\cellh);
+    \fill[rule]       (\xb,\yb) rectangle (\xc,\yb+\cellh);
+    \fill[crimson]    (\xc,\yb) rectangle (\xd,\yb+\cellh);
+    % thin surface gaps between segments
+    \ifdim\xb pt>\xa pt\ifdim\xb pt<\xd pt \draw[white, line width=0.012in] (\xb,\yb) -- (\xb,\yb+\cellh);\fi\fi
+    \ifdim\xc pt>\xb pt\ifdim\xc pt<\xd pt \draw[white, line width=0.012in] (\xc,\yb) -- (\xc,\yb+\cellh);\fi\fi}
+  % column heads: the random number
+  \foreach \d in {1,...,12}{%
+    \node[anchor=south, font=\fontsize{19}{19}\selectfont, text=muted, inner sep=0pt]
+      at ({\labw+(\d-1)*(\cellw+\gap)+\cellw/2},{-\rowstep+\cellh+0.09}) {\d};}
+  \node[anchor=south east, font=\fontsize{19}{19}\selectfont\itshape, text=muted, inner sep=0pt]
+    at ({\labw-0.2},{-\rowstep+\cellh+0.09}) {random number};
+  % row labels
+  \foreach \r/\name in {1/{GPT-6 Luna}, 2/{DeepSeek V4.1 Flash}, 3/{Claude Haiku 5.5}}{%
+    \node[anchor=east, font=\sffamily\bfseries\fontsize{19.5}{19.5}\selectfont, text=ink, inner sep=0pt]
+      at ({\labw-0.2},{-\r*\rowstep+\cellh/2}) {\name};}
+  % GPT-6 Luna
+  \foreach \d/\r/\p/\s in {1/50/4/0, 2/40/3/0, 3/47/0/3, 4/43/3/0, 5/0/61/0, 6/3/45/0,
+                           7/0/37/0, 8/0/57/1, 9/1/0/56, 10/1/3/45, 11/0/0/49, 12/6/7/35}{\diecell{1}{\d}{\r}{\p}{\s}}
+  % DeepSeek V4.1 Flash
+  \foreach \d/\r/\p/\s in {1/42/4/0, 2/37/13/4, 3/32/3/4, 4/33/13/6, 5/11/22/8, 6/13/38/0,
+                           7/16/35/3, 8/13/41/8, 9/19/5/23, 10/10/22/24, 11/10/12/27, 12/16/2/31}{\diecell{2}{\d}{\r}{\p}{\s}}
+  % Claude Haiku 5.5
+  \foreach \d/\r/\p/\s in {1/103/0/0, 2/42/53/0, 3/54/37/4, 4/73/31/2, 5/36/45/0, 6/51/53/1,
+                           7/64/39/0, 8/37/75/0, 9/70/43/2, 10/49/39/3, 11/42/48/2, 12/77/25/0}{\diecell{3}{\d}{\r}{\p}{\s}}
+\end{tikzpicture}

@@ -1,0 +1,27 @@
+% Timeline: which equilibria the private-depth Prisoner's Dilemma has as d grows,
+% where d is the chance that a player has a level above the current one.
+% The cut is drawn at 1/3 (the threshold for G = 3) and labelled 1/G; edit the texts here.
+\def\cutD{1/3}%
+\begin{tikzpicture}[x=0.965\linewidth, y=1in,
+    seg/.style={line width=0.24in},
+    lab/.style={anchor=north, align=left, font=\fontsize{20.74}{25}\selectfont, execute at begin node={\hyphenpenalty=10000 \exhyphenpenalty=10000 }, text=ink, inner sep=0pt},
+    edge/.style={anchor=south, font=\sffamily\bfseries\fontsize{19}{19}\selectfont, inner sep=0pt},
+  ]
+  \pgfmathsetmacro{\a}{\cutD}
+  % bar
+  \draw[seg, crimson!22]       (0,0) -- (\a,0);
+  \draw[seg, crimson]          (\a,0) -- (1,0);
+  % ticks
+  \foreach \x/\t in {0/{$0$}, \a/{$1/G$}, 1/{$1$}}{%
+    \draw[line width=0.035in, ink] (\x,0.17) -- (\x,-0.17);
+    \node[anchor=south, font=\fontsize{21}{21}\selectfont, inner sep=0pt] at (\x,0.22) {\t};}
+  \node[anchor=west, font=\fontsize{22}{22}\selectfont\itshape, inner sep=0pt] at (1.01,0) {$d$};
+  % what can be sustained
+  \node[edge, anchor=base, text=crimson!55]   at ({\a/2},0.235)        {defection};
+  \node[edge, anchor=base, text=crimson]      at ({(\a+1)/2},0.235)    {cooperation possible};
+  % the equilibria
+  \node[lab, text width=0.29\linewidth] at ({\a/2},-0.28)
+    {Always defecting is the only equilibrium.};
+  \node[lab, text width=0.62\linewidth] at ({(\a+1)/2},-0.28)
+    {Both players using the trigger rule is an equilibrium. So is always defecting.};
+\end{tikzpicture}

@@ -1,0 +1,93 @@
+% Headline LLM results: two panels side by side, one line per model.
+%   left   Prisoner's Dilemma, share of level-0 decisions that cooperate, against d
+%   right  Rock Paper Scissors, edge of a level-1 decision over the opponent's level-0 move, against s
+% Bars are 95% intervals. Numbers are copied from results/summary_by_model.md (95% match-bootstrap intervals).
+% Each coordinate is (x, estimate) += (0, upper - estimate) -= (0, estimate - lower).
+% Models are nudged sideways by 0.012 so that overlapping intervals stay readable.
+\pgfplotsset{
+  llmaxis/.style={
+    width=5.95in, height=3.3in, scale only axis,
+    xmin=0, xmax=1, xtick={0.2,0.5,0.8},
+    axis lines=left, axis line style={muted, line width=0.02in, -},
+    tick style={muted, line width=0.02in}, tick align=outside,
+    major tick length=0.08in,
+    ymajorgrids, grid style={rule, line width=0.015in},
+    tick label style={font=\fontsize{19}{19}\selectfont, text=muted},
+    label style={font=\fontsize{20.74}{22}\selectfont, text=ink},
+    xlabel shift=-0.03in,
+    title style={font=\sffamily\bfseries\fontsize{21.5}{24}\selectfont, text=ink,
+                 anchor=south west, at={(rel axis cs:0,1.045)}, inner sep=0pt, align=left},
+    clip=false,
+    every axis plot/.append style={line width=0.04in, mark size=0.085in,
+      error bars/y dir=both, error bars/y explicit,
+      error bars/error bar style={line width=0.03in},
+      error bars/error mark options={rotate=90, mark size=0.05in, line width=0.03in}},
+  },
+  haiku/.style={color=haiku, mark=*, mark options={fill=haiku, draw=white, line width=0.012in}},
+  luna/.style={color=luna, mark=square*, mark options={fill=luna, draw=white, line width=0.012in}},
+  deepseek/.style={color=deepseek, mark=triangle*, mark options={fill=deepseek, draw=white, line width=0.012in, scale=1.25}},
+}%
+\tikzset{
+  endlabel/.style={anchor=west, font=\sffamily\bfseries\fontsize{19}{19}\selectfont, text=ink, inner sep=0pt},
+  theorynote/.style={font=\fontsize{18.5}{21}\selectfont, text=crimsondark, align=left, inner sep=0pt},
+}%
+\begin{tikzpicture}
+\begin{axis}[llmaxis,
+    ymin=0, ymax=100, ytick={0,25,50,75,100},
+    yticklabel={\pgfmathprintnumber{\tick}\%},
+    xlabel={chance of a higher level, $d$},
+    title={Prisoner's Dilemma: L0 decisions that cooperate},
+  ]
+  % theory: below d = 1/G = 1/3 defection is the only equilibrium
+  \fill[crimson!9] (axis cs:0,0) rectangle (axis cs:0.3333,100);
+  \draw[crimson, densely dashed, line width=0.03in] (axis cs:0.3333,0) -- (axis cs:0.3333,100);
+  \node[theorynote, anchor=north west] at (axis cs:0.02,97) {theory: only\\defection};
+  \node[theorynote, anchor=north west] at (axis cs:0.355,97) {theory: cooperation\\possible, not forced};
+  \addplot[haiku] coordinates {
+    (0.188,2)  += (0,2) -= (0,1)
+    (0.488,31) += (0,5) -= (0,4)
+    (0.788,91) += (0,3) -= (0,3)};
+  \addplot[luna] coordinates {
+    (0.200,2)  += (0,1) -= (0,2)
+    (0.500,12) += (0,5) -= (0,4)
+    (0.800,16) += (0,6) -= (0,5)};
+  \addplot[deepseek] coordinates {
+    (0.212,26) += (0,7) -= (0,6)
+    (0.512,35) += (0,5) -= (0,5)
+    (0.812,39) += (0,7) -= (0,7)};
+  \node[endlabel] at (axis cs:0.85,91) {91\%};
+  \node[endlabel] at (axis cs:0.85,39) {39\%};
+  \node[endlabel] at (axis cs:0.85,16) {16\%};
+\end{axis}
+\end{tikzpicture}%
+\hfill
+\begin{tikzpicture}
+\begin{axis}[llmaxis,
+    ymin=0, ymax=1.05, ytick={0,0.3333,0.6667,1},
+    yticklabels={$0$,$1/3$,$2/3$,$1$},
+    xlabel={share of agents at level 1, $s$},
+    title={Rock Paper Scissors: edge of L1 over L0},
+  ]
+  % theory: the step function of the timeline above (1, 2/3, 0)
+  \draw[crimson, line width=0.07in, line cap=butt]
+    (axis cs:0,1) -- (axis cs:0.3333,1) (axis cs:0.3333,0.6667) -- (axis cs:0.6667,0.6667) (axis cs:0.6667,0) -- (axis cs:1,0);
+  \draw[crimson, densely dashed, line width=0.03in]
+    (axis cs:0.3333,1) -- (axis cs:0.3333,0.6667) (axis cs:0.6667,0.6667) -- (axis cs:0.6667,0);
+  \node[theorynote, anchor=south west] at (axis cs:0.35,0.70) {theory};
+  \addplot[haiku] coordinates {
+    (0.188,0.98) += (0,0.02) -= (0,0.02)
+    (0.488,0.95) += (0,0.02) -= (0,0.01)
+    (0.788,0.73) += (0,0.06) -= (0,0.05)};
+  \addplot[luna] coordinates {
+    (0.200,0.68) += (0,0.10) -= (0,0.10)
+    (0.500,0.47) += (0,0.08) -= (0,0.08)
+    (0.800,0.14) += (0,0.10) -= (0,0.13)};
+  \addplot[deepseek] coordinates {
+    (0.212,0.39) += (0,0.10) -= (0,0.11)
+    (0.512,0.28) += (0,0.11) -= (0,0.11)
+    (0.812,0.35) += (0,0.11) -= (0,0.12)};
+  \node[endlabel] at (axis cs:0.85,0.73) {0.73};
+  \node[endlabel] at (axis cs:0.85,0.35) {0.35};
+  \node[endlabel] at (axis cs:0.85,0.165) {0.14};
+\end{axis}
+\end{tikzpicture}%
