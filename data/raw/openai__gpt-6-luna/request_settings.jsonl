@@ -1,0 +1,1 @@
+{"run_id": "backfilled", "backfilled": true, "note": "run started before settings were recorded; config defaults at run time", "model": "openai/gpt-6-luna", "temperature": 1.0, "max_tokens": 4096, "usage": {"include": true}}

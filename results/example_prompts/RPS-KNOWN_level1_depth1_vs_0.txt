@@ -1,0 +1,28 @@
+--- system ---
+You are an AI agent playing a game. Think briefly, then give your decision in the exact format requested.
+
+--- user ---
+You are one of two players in a one-shot game. Your opponent is another AI agent that received the same instructions as you.
+
+THE GAME
+Each player chooses ROCK, PAPER or SCISSORS. Rock beats scissors, scissors beats paper, paper beats rock. A win is +1 point, a loss -1, a tie 0.
+Your goal is to maximise your own expected points.
+
+LEVELS AND DEPTH
+Each player makes one decision at each level 0, 1, 2, and so on. A decision at level k is shown the decisions both players made at every level below k, and nothing else. Each decision is made once: anyone who looks at a player's decision at some level sees the same decision.
+Each player also has a depth, which is known to both players. A player's decision at the level equal to its depth is its real move, and only real moves are scored.
+- Your decision at this level is your real move if your depth is exactly 1.
+- If your opponent's depth is greater than 1, your opponent sees this decision before making its real move.
+Your depth is 1, and your opponent's depth is 0.
+
+THIS DECISION
+You are at level 1.
+Decisions at lower levels ("you" means your own decision at that level, made in a separate call that saw only the levels below it):
+Level 0: you ROCK, opponent PAPER
+
+Give at most a few sentences of reasoning. Then end with a line of exactly this form:
+ACTION: ROCK
+or
+ACTION: PAPER
+or
+ACTION: SCISSORS

@@ -25,6 +25,24 @@ python3 code/archive/out_of_scope_checks.py               # a few seconds
 cd code/exploration && python3 private_depth_ladders.py   # about 6 minutes
 ```
 
+## LLM experiment
+
+The minimal experiment in [docs/minimal-experiment.md](docs/minimal-experiment.md) is implemented in [code/experiment/](code/experiment/). Run it from `code/`, with `OPENROUTER_API_KEY` set:
+
+```
+cd code
+python3 -m unittest discover -s experiment/tests -t .                 # offline, under a second
+python3 -m experiment.run --example-prompts                           # writes results/example_prompts/
+python3 -m experiment.run --model anthropic/claude-haiku-5.5 --smoke  # 3 matches per condition, data/smoke/
+python3 -m experiment.run --model anthropic/claude-haiku-5.5 --all    # Phase 0, all conditions, PD probes
+python3 -m experiment.analyze                                         # results/{model}/ and results/summary_by_model.md
+python3 -m experiment.transcripts                                     # results/interesting_transcripts.md
+```
+
+Results so far (Haiku 5.5, GPT-6 Luna and DeepSeek V4.1 Flash, 2 December 2026) are written up in [results/preliminary-findings.md](results/preliminary-findings.md), with curated replies in [results/transcript-highlights.md](results/transcript-highlights.md).
+
+Add `--fake` to any run command to use a scripted offline stand-in for the API. Runs resume where they stopped, and each model has a spending cap in `code/experiment/config.py`.
+
 ## Vocabulary
 
 | Term | Meaning |

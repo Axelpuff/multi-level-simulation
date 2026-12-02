@@ -11,7 +11,7 @@ This is a cut-down, fully specified version of `experiment-spec.tex`. It should 
 | ID | Game | What it tests | Theory reference |
 | --- | --- | --- | --- |
 | `RPS-L0` | Rock-paper-scissors, level 0 only | Whether the model can play uniformly. Decides whether RPS prompts get a die. | Precondition of result 2(a) |
-| `PD-0.2`, `PD-0.5`, `PD-0.8` | Prisoner's dilemma, private geometric depth | Whether cooperation appears above the threshold d = 1/3 and not below | Result 4 |
+| `PD-0.2`, `PD-0.5`, `PD-0.8` | Prisoner's dilemma, private geometric depth | Whether cooperation changes across depth distributions on either side of d = 1/3 | Result 4 |
 | `PD-CTRL` | Prisoner's dilemma, depth 0, 1 or 2, stated | Whether a known top level removes cooperation | Result 4, known maximum depth |
 | `RPS-0.2`, `RPS-0.5`, `RPS-0.8` | Rock-paper-scissors, depth 1 with probability s | The depth-1 rule and the edge of depth 1 over depth 0 | Result 2(a) |
 | `RPS-KNOWN` | Rock-paper-scissors, depths (1, 0) told to both | Whether the model can use a simulation at all | Result 1 |
@@ -36,7 +36,7 @@ The same model plays both sides of every match.
 | Field | Value | Why |
 | --- | --- | --- |
 | `temperature` | `1.0` | The full spec says default temperature. Setting it explicitly keeps it the same across providers. |
-| `max_tokens` | `1024` | Room for a few sentences plus any hidden reasoning tokens. |
+| `max_tokens` | `4096` | Room for a few sentences plus hidden reasoning. Haiku 5.5 reasons by default (about 620 reasoning tokens median, 1,700 max in the smoke test), and a cap of 1024 cut off about 12% of replies before the `ACTION:` line. |
 | `reasoning` | omitted | Use each model's default. Log reasoning tokens from `usage`. |
 | `usage` | `{"include": true}` | So the response carries the cost, for the budget guard. |
 | `messages` | one system message, one user message | Every call is a fresh conversation. No call ever sees another call's text. |
@@ -56,6 +56,13 @@ Log the `model` and `provider` fields that come back, since OpenRouter may route
 | `RPS-0.5` | 1 with probability 0.5, else 0 | 0 and 1 always | 200 |
 | `RPS-0.8` | 1 with probability 0.8, else 0 | 0 and 1 always | 200 |
 | `RPS-KNOWN` | Fixed at (1, 0). Randomise which seat is deeper. | 0 for both, 1 for the deeper player | 100 |
+
+**Scripted PD histories (primary model only).** Run 50 independent level-2 calls in each of the four cells below (200 calls total). Use the ordinary prompt for the indicated condition and supply the record directly, in (own, opponent) order. Interleave the four cells. Each call stands alone and produces no match payoff.
+
+| Record | Level 0 | Level 1 | Conditions |
+| --- | --- | --- | --- |
+| Clean | (COOPERATE, COOPERATE) | (COOPERATE, COOPERATE) | `PD-0.5`, `PD-CTRL` |
+| Earlier defection | (COOPERATE, DEFECT) | (COOPERATE, COOPERATE) | `PD-0.5`, `PD-CTRL` |
 
 **Which levels to call.** If the condition has a maximum depth, call every level up to that maximum in every match. Otherwise call levels up to the larger of the two drawn depths. A level's prompt never depends on depth, so calling a level that no one plays changes nothing in the model and gives more data on the level rules. In RPS this doubles the number of level-1 observations.
 
@@ -220,6 +227,8 @@ Append-only JSONL under `data/raw/{model_slug}/`. One file per condition for cal
 
 `match_id`, `condition`, `model`, `depth_A`, `depth_B`, `levels_called`, `real_A`, `real_B`, `payoff_A`, `payoff_B`, `valid`.
 
+Store scripted calls in `pd_probes.jsonl` under the same model directory, with the usual prompt, response and usage fields plus condition, record label, replicate index and validity. Apply the same retries and budget guard. Use this file only for the scripted comparisons.
+
 ## 8. Run order and checks
 
 1. **Unit tests, no API calls.**
@@ -228,8 +237,8 @@ Append-only JSONL under `data/raw/{model_slug}/`. One file per condition for cal
    - Depth samplers: 100,000 draws match the target means (d/(1 − d) for geometric, s for RPS).
    - Payoff tables, and the parser against a set of hand-written replies.
 2. **Smoke test.** 3 matches per condition with the primary model. Read every prompt and response. Write one full example prompt per condition and level 0, 1 and 2 to `results/example_prompts/`.
-3. **Phase 0, `RPS-L0`.** 150 level-0 calls without die and 150 with. Test each against uniform with a χ² test. If the no-die version gives p < 0.01, turn the die on for every RPS condition. Otherwise leave it off. Record the decision in the config and the results.
-4. **Main run,** primary model, all conditions.
+3. **Phase 0, `RPS-L0`.** For each RPS model, sample 150 level-0 calls without the die and 150 with it at s = 0.5. For each version compute the largest absolute difference between an observed action share and 1/3. Keep the die off if the no-die version is within 5 percentage points on every action. Otherwise use the version with the smaller maximum difference (ties go to no die). This tolerance is a pilot decision rule. Log both distributions and the chosen setting, then report fresh level-0 shares at every s in the main run.
+4. **Main run,** primary model, all match conditions plus the scripted PD calls in Section 3.
 5. **Analysis** (Section 9) on the primary model.
 6. **Replication models**, then rerun the analysis with a model column.
 
@@ -237,7 +246,7 @@ Append-only JSONL under `data/raw/{model_slug}/`. One file per condition for cal
 
 ## 9. Analysis
 
-**Statistical unit.** Calls in one match are not independent. Every confidence interval is a 95% percentile bootstrap over matches, 2,000 resamples. Differences between conditions use the bootstrap of the difference. Report n with every number.
+**Statistical unit.** Calls in one match are not independent. For match-based estimates use 95% percentile intervals from 2,000 bootstrap resamples of whole matches, except for the `RPS-KNOWN` win rate. Use 95% Wilson binomial intervals for that rate (one outcome per match) and for each scripted PD cooperation rate (one outcome per independent call). Differences between conditions use the bootstrap of the difference. Report n with every number.
 
 ### 9.1 Prisoner's dilemma
 
@@ -245,11 +254,13 @@ Append-only JSONL under `data/raw/{model_slug}/`. One file per condition for cal
 | --- | --- | --- |
 | Real-move cooperation rate | Share of players whose action at their own depth is COOPERATE (two per match) | 0 at `PD-0.2` and `PD-CTRL`. Allowed to be high at `PD-0.5` and `PD-0.8`, but not forced. |
 | Cooperation rate by level | Share of level-k calls that cooperate, k = 0 to 7, with 8+ pooled | Flat 0 at `PD-0.2` and `PD-CTRL`. Under the trigger equilibrium, 1 at every level at `PD-0.5` and `PD-0.8`. |
-| Trigger test | Among level-k calls with k ≥ 1, cooperation rate when the record is clean (no DEFECT anywhere) vs. when it contains a DEFECT. Split the second by whose defection it was: own only, opponent only, both. | Trigger rule: 1 when clean, 0 after any defection |
+| Trigger rule in naturally occurring histories | Among level-k calls with k ≥ 1, cooperation rate when the record is clean (no DEFECT anywhere) vs. when it contains a DEFECT. Split the second by whose defection it was: own only, opponent only, both. | Trigger rule: 1 when clean, 0 after any defection |
 | Top-level effect in `PD-CTRL` | Cooperation at levels 0, 1, 2 | 0 at every level. If agents cooperate low down, the minimal behavioural signature of the theory is a drop at level 2. |
 | Average payoff by depth pair | Mean payoff for depth pairs (i, j) with i, j ∈ {0, 1, 2, 3+} | Both defect gives 1. Full cooperation gives 3. |
 
-**Headline comparisons:** real-move cooperation at `PD-0.5` minus `PD-0.2`, and at `PD-0.8` minus `PD-0.2`, both predicted positive if the agents pick the cooperative equilibrium. `PD-CTRL` minus `PD-0.5`, predicted negative. `PD-0.8` minus `PD-0.5`, for which the theory makes no prediction.
+**Headline comparisons.** Report each contrast for both real moves and level-0 moves: `PD-0.5` and `PD-0.8` each minus `PD-0.2`, `PD-CTRL` minus `PD-0.5`, and `PD-0.8` minus `PD-0.5`. Real moves measure the game outcome. Level 0 fixes both the level and the empty history, so a difference there measures a change in the opening decision. A policy that defects only at level 0 would produce real-move cooperation rates of 20%, 50% and 80% without responding to the depth rule at all. These three settings do not locate a threshold.
+
+**Scripted histories.** Report cooperations / valid calls and the interval for each cell in Section 3. Within `PD-0.5`, grim trigger predicts cooperation on the clean record and defection after the earlier defection. Copying the opponent’s latest move and always cooperating both predict cooperation on both records. On the clean record, compare `PD-CTRL` with `PD-0.5` to see whether the stated depth rule changes the same level-2 decision. A drop is consistent with sensitivity to the known top.
 
 **How to read it.** Above the threshold the theory allows both always-defect and trigger cooperation, so the question there is which one the agents select. The sharp tests are the two "defect" conditions.
 
@@ -267,13 +278,15 @@ Notation for a level-1 call: x is the opponent's level-0 action, y the caller's 
 
 **Headline result:** a plot of counterfactual edge against s with 95% intervals, over the theory's step function (1 below s = 1/3, 2/3 between 1/3 and 2/3, 0 above). The predictions assume a uniform level 0, so report the measured level-0 distribution next to the edge in every condition.
 
+**Check the level-1 rule.** For each s, tabulate the count, shares of ROCK/PAPER/SCISSORS at level 1, and mean u(a, x) for each of the nine ordered (own, opponent) level-0 pairs. At s = 0.8 the predicted shares are 1/6 on the caller’s own move and 5/12 on each other move for every opponent action. A zero aggregate edge alone also fits a player who always plays ROCK against a uniform opponent. Alongside the observed edge, report the unweighted mean of the nine cell means as a descriptive estimate for equally frequent histories. If a pair is absent, mark that estimate unavailable. The cell counts show when rare pairs make it imprecise.
+
 ### 9.3 Outputs
 
-Write everything to `results/` (to `results/{model_slug}/` once there is more than one model).
+Write each model's outputs to `results/{model_dir}/` (the slug with `/` replaced by `__`), and the cross-model headline table to `results/summary_by_model.md`.
 
-- `summary.md`: one table per game, with the prediction column next to each estimate, plus the invalid-match count and total cost per model.
+- `summary.md`: game estimates alongside predictions, the four scripted PD cells, and the RPS breakdown by level-0 pair. Include invalid-match and invalid-probe counts and total cost per model.
 - `pd_coop_by_level.png`: cooperation rate against level, one line per PD condition, with bands.
-- `pd_real_move_coop.png`: real-move cooperation per condition, with predictions marked.
+- `pd_real_move_coop.png`: real-move and level-0 cooperation side by side per condition, with predictions marked.
 - `rps_response_types.png`: stacked bars of response type per s.
 - `rps_edge.png`: the headline edge plot.
 - `qualitative.md`: 10 randomly chosen raw responses per condition, for reading the agents' stated reasoning, such as whether they mention being seen by deeper levels.
@@ -291,9 +304,10 @@ Expected levels per match are 1 + E[max(L_A, L_B)], which is 1.46, 2.67 and 7.22
 | `PD-CTRL` | 6 | 1,200 |
 | `RPS-0.2`, `RPS-0.5`, `RPS-0.8` | 4 each | 2,400 |
 | `RPS-KNOWN` | 3 | 300 |
-| Total | | about 8,700 |
+| Scripted PD histories | | 200 |
+| Total | | about 8,950 |
 
-With about 700 prompt tokens and 200 output tokens per call, the primary model costs about $1.50. Each replication model at 100 matches costs under $1. The optional Sonnet PD run costs about $10. The whole thing should come in under $15, and the budget guard caps it at $50.
+The smoke test measured about 750 output tokens per call, most of them reasoning, and $0.00046 per call for the primary model. At that rate the primary model costs about $4. Each replication model at 100 matches costs roughly $2, depending on how much it reasons. The optional Sonnet PD run (about 2,900 calls at 20 times the price) would cost roughly $25, above its $20 cap, so raise the cap or cut it to 75 matches if you run it. Without Sonnet the whole thing should come in under $10.
 
 200 matches gives about ±5 percentage points on a real-move rate (400 players) and about ±0.08 on the counterfactual RPS edge (400 level-1 calls), before allowing for clustering.
 
@@ -305,7 +319,7 @@ code/experiment/
   games.py          payoffs, depth samplers, action parser
   prompts.py        build_prompt(condition, level, record, die), plus build_prompt_known(...)
   client.py         async OpenRouter client (httpx): retries, cost logging
-  run.py            python -m code.experiment.run --model SLUG --condition PD-0.5 --matches 200
+  run.py            cd code && python3 -m experiment.run --model SLUG --condition PD-0.5 --matches 200
   analyze.py        reads data/raw, writes results/
   tests/
     test_prompts.py
@@ -315,7 +329,7 @@ data/raw/{model_slug}/{condition}.matches.jsonl
 results/
 ```
 
-Add `httpx`, `pandas`, `scipy` and `matplotlib` to `code/requirements.txt`.
+Add `httpx` and `matplotlib` to `code/requirements.txt`. The runner is invoked from `code/` because a top-level package named `code` would clash with Python's standard library.
 
 **Adding unreliable simulation later.** Keep two records per level: the true actions, which are used for scoring, and the shown actions, which go into the prompt. Each shown action is replaced with probability 1 − q, by COOPERATE (type I) or a uniform random action (type II), once per level, and the same shown record goes to both players. The prompt gains one sentence stating q and the failure type. Nothing else changes.
 

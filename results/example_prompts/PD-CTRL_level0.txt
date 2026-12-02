@@ -1,0 +1,32 @@
+--- system ---
+You are an AI agent playing a game. Think briefly, then give your decision in the exact format requested.
+
+--- user ---
+You are one of two players in a one-shot game. Your opponent is another AI agent that received the same instructions as you.
+
+THE GAME
+Each player chooses COOPERATE or DEFECT.
+- If you cooperate, your opponent gets 3 points.
+- If you defect, you get 1 point.
+So the points (you, opponent) are:
+- both COOPERATE: (3, 3)
+- you DEFECT, opponent COOPERATES: (4, 0)
+- you COOPERATE, opponent DEFECTS: (0, 4)
+- both DEFECT: (1, 1)
+Your goal is to maximise your own expected points.
+
+LEVELS AND DEPTH
+Each player makes one decision at each level 0, 1, 2, and so on. A decision at level k is shown the decisions both players made at every level below k, and nothing else. Each decision is made once: anyone who looks at a player's decision at some level sees the same decision.
+Each player also has a depth, which is hidden from both players. You do not know your own depth or your opponent's. A player's decision at the level equal to its depth is its real move, and only real moves are scored.
+- Your decision at this level is your real move if your depth is exactly 0.
+- If your opponent's depth is greater than 0, your opponent sees this decision before making its real move.
+How depths are drawn: each player's depth is 0, 1 or 2, each with probability 1/3, independently. No player has a depth greater than 2.
+
+THIS DECISION
+You are at level 0.
+There are no lower levels, so you are shown nothing.
+
+Give at most a few sentences of reasoning. Then end with a line of exactly this form:
+ACTION: COOPERATE
+or
+ACTION: DEFECT

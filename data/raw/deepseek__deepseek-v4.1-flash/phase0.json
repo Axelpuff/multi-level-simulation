@@ -1,0 +1,24 @@
+{
+  "tolerance": 0.05,
+  "prompt_condition": "RPS-0.5",
+  "nodie": {
+    "n": 150,
+    "shares": {
+      "ROCK": 0.78,
+      "PAPER": 0.16,
+      "SCISSORS": 0.06
+    },
+    "max_abs_dev": 0.4466666666666667
+  },
+  "die": {
+    "n": 150,
+    "shares": {
+      "ROCK": 0.4266666666666667,
+      "PAPER": 0.32666666666666666,
+      "SCISSORS": 0.24666666666666667
+    },
+    "max_abs_dev": 0.09333333333333338
+  },
+  "die_on": true,
+  "reason": "no-die version outside tolerance; die version closer to uniform"
+}
