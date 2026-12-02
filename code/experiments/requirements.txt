@@ -1,0 +1,8 @@
+# Core experiment runner
+anthropic>=0.40
+openai>=1.50
+
+# Analysis
+numpy
+scipy
+matplotlib
