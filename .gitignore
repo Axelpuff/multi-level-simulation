@@ -5,6 +5,7 @@ data/smoke/
 .DS_Store
 
 # LaTeX build files (poster/poster.pdf stays tracked)
+poster/build/
 poster/*.aux
 poster/*.log
 poster/*.out
