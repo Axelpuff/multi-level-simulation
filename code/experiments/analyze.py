@@ -375,7 +375,7 @@ def fig4_rps_level0_distribution(results_dir, output_dir):
     ax.set_xticklabels(actions)
     ax.set_ylabel("Frequency")
     ax.set_title(f"RPS Calibration: Level-0 Distribution (n={n})\n"
-                 f"χ²={dist['chi2']:.1f}, p={dist['p_value']:.3f}")
+                 f"chi2={dist['chi2']:.1f}, p={dist['p_value']:.3f}")
     ax.set_ylim(0, 0.6)
     ax.legend()
     fig.tight_layout()
@@ -483,7 +483,7 @@ def print_summary(results_dir: Path, conditions: list):
         if cid == "rps_calibration":
             dist = rps_level0_distribution(matches)
             print(f"  Level-0 distribution: {dist['frequencies']}")
-            print(f"  χ² vs uniform: {dist['chi2']:.2f} "
+            print(f"  chi2 vs uniform: {dist['chi2']:.2f} "
                   f"(p={dist['p_value']:.4f})")
             continue
 

@@ -44,7 +44,8 @@ from config import (
 
 class LLMClient:
     def __init__(self, provider, model, api_key, base_url=None,
-                 temperature=1.0, max_tokens=256):
+                 temperature=1.0, max_tokens=256,
+                 extra_api_key_header=False):
         self.provider = provider
         self.model = model
         self.temperature = temperature
@@ -54,8 +55,14 @@ class LLMClient:
             from anthropic import AsyncAnthropic
             self.client = AsyncAnthropic(api_key=api_key)
         else:
+            extra_headers = {}
+            if extra_api_key_header:
+                extra_headers["X-Api-Key"] = api_key
             from openai import AsyncOpenAI
-            self.client = AsyncOpenAI(api_key=api_key, base_url=base_url)
+            self.client = AsyncOpenAI(
+                api_key=api_key, base_url=base_url,
+                default_headers=extra_headers if extra_headers else None,
+            )
 
     async def call(self, prompt: str) -> str:
         if self.provider == "anthropic":
@@ -627,6 +634,8 @@ async def main():
     parser.add_argument("--provider",
                         choices=["anthropic", "openai"],
                         default="anthropic")
+    parser.add_argument("--x-api-key", action="store_true",
+                        help="Also send api key as X-Api-Key header")
     parser.add_argument("--conditions", nargs="+", required=True,
                         help="Condition IDs or tier1/tier2/tier3/all")
     parser.add_argument("--matches", type=int, default=None,
@@ -658,6 +667,7 @@ async def main():
         api_key=args.api_key,
         base_url=args.base_url,
         temperature=args.temperature,
+        extra_api_key_header=getattr(args, 'x_api_key', False),
     )
 
     start_time = datetime.now(timezone.utc)
