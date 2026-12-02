@@ -1,0 +1,25 @@
+{
+  "model": "gpt-4o-mini",
+  "temperature": 1.0,
+  "provider": "openai",
+  "api_base_url": "https://apis.huit.harvard.edu/ais-openai-direct/v2",
+  "conditions_run": [
+    "pd_d08",
+    "rps_s05",
+    "rps_s08",
+    "rps_control_known",
+    "pd_typeI_q09_d06",
+    "pd_typeI_q05_d06",
+    "pd_typeII_q09_d06",
+    "pd_typeII_q05_d09",
+    "pd_typeII_q05_d06",
+    "pd_typeI_q09_d02"
+  ],
+  "matches_per_condition": "default per condition",
+  "random_seed": 42,
+  "rps_calibration_needed_aid": false,
+  "start_time": "2026-12-02T05:19:11.249240+00:00",
+  "end_time": "2026-12-02T05:29:00.021970+00:00",
+  "total_api_calls": 17044,
+  "parse_error_rate": 0.0
+}
