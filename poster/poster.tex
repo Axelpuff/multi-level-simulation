@@ -209,7 +209,7 @@ We are interested in settings where simulation is \textbf{mutual} and \textbf{mu
 
 As a motivating scenario, consider a possible (but hopefully avoidable) future where rogue AI agents pursue their interests in competition with governments and AI companies. Suppose that both parties have access to the AI weights available to the other party. Then both parties can try to simulate each other using the weights to get insight on how the other might act, subject to the uncertainty of noise and eval awareness.
 
-We find that, with known depths, extra levels reduce to either the original normal form game or a leader-follower game. New equilibria appear when simulation depth is \textbf{private}, \textbf{expensive}, or \textbf{unreliable}. In experiments, different LLM models match the theory in different games.
+We find that, with known depths, extra levels reduce to either the original normal form game or a leader--follower game. New equilibria appear when simulation depth is \textbf{private} or \textbf{expensive}, or the simulation result is \textbf{unreliable}. In experiments, different LLM models match the theory in different games.
 
 \postersection{Model}
 
@@ -244,7 +244,7 @@ A \textbf{mutual simulation equilibrium} is a pair of programs, where each progr
 \postersection{Results}
 
 \begin{result}{Zero-Sum Games}
-We first consider the setting of Rock Paper Scissors (RPS), a symmetric game where the equilibrium is to play uniformly, because simulation can give a decisive advantage.
+We first consider the setting of Rock Paper Scissors (RPS), a symmetric game where the equilibrium is to play uniformly, and where simulation can give a decisive advantage.
 \begin{itemize}
   \item When depths are \textbf{known to both players and equal}, both players know that they cannot simulate the opponent's actual action, and the resulting play follows an equilibrium of the base game.
   \item When depths are \textbf{known but unequal}, the deeper player sees the shallower player's actual action, counters it, and wins.
@@ -275,7 +275,7 @@ When there are three or more private levels on both sides, the outcome is not \m
 \end{result}
 
 \begin{result}{Prisoner's Dilemma (PD)}
-When the levels of both players are known, players are always incentivized to defect. Cooperation becomes possible when \textbf{depth is private}. Let cooperating give the opponent $G > 1$ and defecting give yourself $1$, and let $d$ be the chance that a player has a level above the current level. Consider the \emph{trigger rule}: cooperate at L0, and at every higher level, cooperate unless a lower level of either player shows a defection. % ??? I still don't get how every level can have the same d
+When the levels of both players are known, players are always incentivized to defect. Cooperation becomes possible when \textbf{depth is private}. Let cooperating give the opponent $G > 1$ and defecting give yourself $1$. Given that a level is realized for a player, let $d$ be the chance that the level above is realized. Consider the \emph{trigger rule}: cooperate at L0, and at every higher level, cooperate unless a lower level of either player shows a defection.
 
 \vspace{0.4em}
 \input{figures/pd-timeline.tex}
@@ -305,7 +305,7 @@ We let players choose their depth. Each level costs $c$, and the shallower playe
 \begin{result}{Unreliable Simulation}
 To model noise and eval awareness, let each level's recorded move in the PD be correct only with probability $q$. The trigger rule equilibrium survives more easily in an eval-aware scenario, where the incorrect move is always a cooperation.
 \begin{itemize}
-  \item \textbf{Evaluation awareness:} Under the $q$ threshold, the agent ``knows it is simulated`` and behaves. Cooperation needs $d \ge 1/(1 + q(G-1))$, so any $q > 0$ works if $d$ is high enough.
+  \item \textbf{Evaluation awareness:} With probability $1-q$, the agent ``knows it is simulated'' and behaves. Cooperation needs $d \ge 1/(1 + q(G-1))$, so any $q > 0$ works if $d$ is high enough.
   \item \textbf{Random noise:} False defections occur, and one false alarm ends cooperation at every level above it. With $G = 3$, no $d$ works below $q = 0.38$.
 \end{itemize}
 \end{result}
@@ -326,7 +326,7 @@ At $d = 0.2$, Haiku and Luna defect in at least 98\% of real moves. No model coo
 
 \begin{finding}{haiku}{\mhaiku\ Haiku}
 
-In RPS, the theory says to ignore the opponent's L0 move at $s = 0.8$ , but Haiku counters it 80\% of the time. Otherwise it reasons one step further:
+In RPS, the theory says to ignore the opponent's L0 move at $s = 0.8$, but Haiku counters it 80\% of the time. Otherwise it reasons one step further:
 \said{\dots their real move is either that ROCK (if their depth is 0) or a level-1 choice made after seeing my PAPER. A player responding to my PAPER would most likely pick SCISSORS\dots}
 
 In the PD, at $d = 0.8$, Haiku plays a trigger rule: 93\% cooperation on a clean record, 7\% after an opponent's defection. But it forgives itself: 53\% after its own. At L0:
@@ -340,7 +340,7 @@ from 91\% at L0 to 35\% at L8 and above. Rare breaks on a clean record are punis
 
 \begin{finding}{luna}{\mluna\ Luna }
 
-Luna follows the theory in both RPS and the PD, but stays in the defection equilibrium. Luna reasons as if every move were real:
+In RPS, Luna's edge roughly follows the theory. In the PD, Luna stays in the defection equilibrium, reasoning as if every move were real:
 \said{Defect strictly dominates cooperate at any real decision \dots\ At level 0, defect is also harmless as a signal \dots}
 \end{finding}
 

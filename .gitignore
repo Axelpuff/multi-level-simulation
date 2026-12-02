@@ -3,3 +3,17 @@ __pycache__/
 data/smoke/
 .env
 .DS_Store
+
+# LaTeX build files (poster/poster.pdf stays tracked)
+poster/*.aux
+poster/*.log
+poster/*.out
+poster/*.fls
+poster/*.fdb_latexmk
+poster/*.synctex.gz
+poster/*.xdv
+poster/*.toc
+poster/*.nav
+poster/*.snm
+poster/*.bak
+poster/*.tmp
