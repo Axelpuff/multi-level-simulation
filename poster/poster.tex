@@ -1,0 +1,280 @@
+% =====================================================================
+%  Mutual Multi-Level Simulation Games  --  CS 2360 poster (48in x 36in)
+%
+%  Compile:  pdflatex poster.tex      (or upload the folder to Overleaf)
+%  Files:    figures/seas-shield.png   SEAS shield, transparent background
+%            figures/model-towers.tex  the key graphic (TikZ)
+%            figures/rps-timeline.tex  the s-timeline for RPS (TikZ)
+%
+%  Editing cheat sheet
+%    \postersection{Title}             big crimson section heading
+%    \begin{result}{Title} ... \end{result}
+%                                      tinted card for one result
+%    \begin{definition} ... \end{definition}
+%                                      white call-out box
+%    \placeholder{height}{note}        dashed "to be written" box
+%    \todo{note}                       amber inline note
+%    \showtodosfalse                   hides every \todo and \placeholder
+%    \rock \paper \scissors            hand icons (\rockb etc. = bold)
+%  Move a block to another column by cutting it between the
+%  \begin{postercolumn} ... \end{postercolumn} environments below.
+% =====================================================================
+\RequirePackage{fix-cm}
+\documentclass[fontsize=24.88pt, DIV=calc]{scrartcl}  % Gemini body size at 48x36in
+
+% ---------- page ------------------------------------------------------
+% Gemini layout: 1.2in outer margins and gutters, 14.4in columns
+\usepackage[paperwidth=48in, paperheight=36in,
+            left=1.2in, right=1.2in, top=4.35in, bottom=1.6in]{geometry}
+\usepackage{eso-pic}
+
+% ---------- fonts -----------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}                  % scalable maths fonts
+\usepackage{bitter}                   % slab serif for headings (\bitter)
+\usepackage[semibold]{sourcesanspro}  % body text
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath, amssymb}
+\usepackage{fontawesome5}             % \faRobot, hand icons
+\usepackage[italic]{mathastext}       % maths letters & digits in the body font
+\usepackage{microtype}
+
+% ---------- graphics & boxes -----------------------------------------
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc, positioning, arrows.meta, shapes.misc, decorations.pathreplacing}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs, array, tabularx}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- colours ---------------------------------------------------
+\definecolor{crimson}{HTML}{A51C30}
+\definecolor{crimsondark}{HTML}{6E0F1F}
+\definecolor{ink}{HTML}{1F1F24}
+\definecolor{muted}{HTML}{5B5B66}
+\definecolor{card}{HTML}{F6F2ED}
+\definecolor{rule}{HTML}{D9D2CA}
+\definecolor{pone}{HTML}{2F6FB5}      % player 1 (blue)
+\definecolor{ponelight}{HTML}{E3EDF8}
+\definecolor{ptwo}{HTML}{E0A015}      % player 2 (gold)
+\definecolor{ptwolight}{HTML}{FBF0D6}
+\definecolor{todo}{HTML}{F2B705}
+
+% ---------- poster metadata (used in the header & footer) ------------
+\newcommand{\postertitle}{Mutual Multi-Level Simulation Games}
+\newcommand{\posterauthors}{Axel Soderquist, Sophia Lin, Yiling Chen}
+\newcommand{\posterinstitute}{Harvard School of Engineering and Applied Sciences}
+% footer: left, centre, right (Gemini style)
+\newcommand{\footerleft}{\href{https://github.com/Axelpuff/multi-level-simulation}{github.com/Axelpuff/multi-level-simulation}}
+\newcommand{\footercenter}{Compsci 2360 \textperiodcentered\ Fall 2026}
+\newcommand{\footerright}{\href{mailto:asoderquist@college.harvard.edu}{asoderquist@college.harvard.edu}}
+
+% ---------- text layout ----------------------------------------------
+\setlength{\parindent}{0pt}
+\linespread{1.08}
+\AtBeginDocument{\color{ink}}
+\setlist{nosep, leftmargin=1.1em, itemsep=0.35em,
+         label={\textcolor{crimson}{\raisebox{0.12em}{\scriptsize$\blacksquare$}}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% ---------- building blocks ------------------------------------------
+\newif\ifshowtodos \showtodostrue
+
+\newcommand{\postersection}[1]{%
+  \par\vspace{0.9em}%
+  {\bitter\bfseries\fontsize{40}{46}\selectfont\color{crimson}#1}%
+  \hspace{0.4em}{\color{rule}\leaders\hrule height 0.045in depth 0pt\hfill}\par
+  \vspace{0.3em}}
+
+\newtcolorbox{result}[1]{enhanced, unbreakable,
+  colback=card, boxrule=0pt, frame hidden, arc=0.14in,
+  left=0.35in, right=0.35in, top=0.28in, bottom=0.3in,
+  borderline west={0.09in}{0pt}{crimson},
+  before skip=0.6em, after skip=0.9em,
+  before upper={\setlength{\parskip}{0.5em}},
+  title={#1}, attach title to upper,
+  coltitle=ink, fonttitle={\bitter\bfseries\fontsize{32}{38}\selectfont},
+  after title={\par\vspace{0.25em}}}
+
+\newtcolorbox{definition}[1][Definitions]{enhanced,
+  colback=white, colframe=crimson, boxrule=0.03in, arc=0.14in,
+  left=0.3in, right=0.3in, top=0.22in, bottom=0.2in,
+  before skip=0.8em, after skip=0.5em,
+  title={\MakeUppercase{#1}}, attach boxed title to top left={xshift=0.3in, yshift=-0.18in},
+  boxed title style={colback=crimson, boxrule=0pt, arc=0.08in, left=0.15in, right=0.15in, top=0.05in, bottom=0.05in},
+  fonttitle={\sffamily\bfseries\footnotesize\color{white}}}
+
+\newtcolorbox{figurecard}{enhanced, colback=white, colframe=rule, boxrule=0.02in, arc=0.14in,
+  left=0.25in, right=0.25in, top=0.25in, bottom=0.22in, before skip=0.4em, after skip=0.6em}
+
+\newcommand{\figcaption}[1]{\par\vspace{0.2em}{\small\color{muted}#1\par}}
+
+\newcommand{\placeholder}[2]{%
+  \ifshowtodos\par\vspace{0.3em}%
+  \tikz\node[draw=muted!60, dashed, line width=0.03in, rounded corners=0.15in,
+    minimum height=#1, text width=\linewidth-0.5in, align=center,
+    inner sep=0.2in, text=muted, font=\small\itshape] {#2};\par\fi}
+
+\newcommand{\todo}[1]{\ifshowtodos{\setlength{\fboxsep}{0.06em}\colorbox{todo!35}{\small\bfseries\color{ink}TODO: #1}}\fi}
+
+% hand icons for rock / paper / scissors
+\newcommand{\rock}{\faHandRock[regular]}
+\newcommand{\paper}{\faHandPaper[regular]}
+\newcommand{\scissors}{\faHandScissors[regular]}
+\newcommand{\rockb}{\faHandRock}
+\newcommand{\paperb}{\faHandPaper}
+\newcommand{\scissorsb}{\faHandScissors}
+\newcommand{\move}[1]{\textcolor{crimson}{#1}}
+
+% columns: three equal 14.4in columns with 1.2in gutters (as in Gemini)
+\newlength{\colgap}\setlength{\colgap}{1.2in}
+\newenvironment{postercolumn}
+  {\begin{minipage}[t][\dimexpr\textheight-2\baselineskip][t]{\dimexpr(\textwidth-2\colgap)/3\relax}%
+   \setlength{\parskip}{0.5em}}
+  {\end{minipage}}
+
+% ---------- header & footer ------------------------------------------
+% Sizes follow the Gemini beamer theme at 48 x 36 in: a 3.66in header band
+% with title / authors / institute centred, logo on the right, a thin dark
+% rule underneath; a 1.03in footer band with left / centre / right items.
+\AddToShipoutPictureBG*{\put(0,0){%
+\begin{tikzpicture}[x=1in, y=1in]
+  \useasboundingbox (0,0) rectangle (48,36);
+  % header band and rule
+  \shade[left color=crimson, right color=crimson!82!crimsondark] (0,32.34) rectangle (48,36);
+  \fill[crimsondark] (0,32.25) rectangle (48,32.34);
+  % title, authors, institute (centred)
+  \node[anchor=base, text=white, inner sep=0pt] at (24, 34.50)
+    {\bitter\bfseries\fontsize{61.92}{70}\selectfont\postertitle};
+  \node[anchor=base, text=white!92!crimson, inner sep=0pt] at (24, 33.67)
+    {\bitter\fontsize{35.83}{42}\selectfont\posterauthors};
+  \node[anchor=base, text=white!85!crimson, inner sep=0pt] at (24, 33.04)
+    {\bitter\fontsize{24.88}{30}\selectfont\posterinstitute};
+  % logo (2.75in tall, 0.72in from the right edge)
+  \node[anchor=east, inner sep=0pt] at (47.28, 34.165)
+    {\includegraphics[height=2.75in]{figures/seas-shield.png}};
+  % footer rule and band
+  \fill[crimsondark] (0,1.03) rectangle (48,1.12);
+  \fill[crimson] (0,0) rectangle (48,1.03);
+  \begin{scope}[every node/.style={text=white!92!crimson, inner sep=0pt,
+      font=\bitter\fontsize{24.88}{30}\selectfont}]
+    \node[anchor=base west] at (1.49, 0.38) {\footerleft};
+    \node[anchor=base]      at (24,   0.38) {\footercenter};
+    \node[anchor=base east] at (46.68,0.38) {\footerright};
+  \end{scope}
+\end{tikzpicture}}}
+
+% =====================================================================
+\begin{document}
+\pagestyle{empty}
+\noindent%
+% ---------------------------------------------------------------------
+\begin{postercolumn}
+\vspace*{-1.2em}
+\postersection{Introduction}
+
+{\bitter\fontsize{31}{39}\selectfont\color{crimson}
+What if agents in a game can simulate each other? What if they can simulate each other simulating each other?\par}
+
+Agents with visible code or written behavior within a computer open up new possibilities for equilibrium. Some include Tennenholtz' \emph{program equilibrium}, where agents that are written programs can take actions based on each others' code. Kovařík et al.\ (2024a) introduce \emph{simulation games}, where one agent can simulate the other by paying a fee, essentially turning the game into a Stackelberg leader--follower game. Kovařík et al.\ (2024b) attack the problem of joint recursive simulation with an approach similar to Tennenholtz', where recursive simulations end with a small chance of failure to prevent infinite recursion.
+
+We are interested in settings where simulation is \textbf{mutual} and \textbf{multi-layered}, and where \textbf{infinite recursion is avoided in a realistic way}. That is, we want simulation depth to be constrained by cost or time constraints, rather than a program equilibrium-like chance of termination at each level. We also want a model that can be extended to model eval awareness by letting simulation results be unreliable. \todo{add summary of results}
+
+As a motivating scenario, consider a possible (but hopefully avoidable) future where rogue AI agents pursue their interests in competition with governments and AI companies. Suppose that both parties have access to the AI weights available to the other party. Then both parties can try to simulate each other using the weights to get insight on how the other might act, subject to the uncertainty of noise and eval awareness.
+
+\postersection{Model}
+
+We introduce a novel model where each agent has a package of strategies, each corresponding to different levels of ability to simulate.
+
+Intuitively, player 1's lowest level (L0) policy is their strategy if they cannot do any simulation. Then their L1 policy is their strategy if they perfectly simulate the counterparty's L0 action, that is, what player 2 is guaranteed to do if they are unable to simulate. Player 1's L1 strategy also takes in its own realized L0 action, what it would do if it couldn't simulate. This continues up the stack, with player 1's L2 seeing the L0 and L1 actions of both players, and so on.
+
+Starting with the setting of a two-player normal form game, we replace each player's strategy $\pi$ with a set of rules $(\pi_0, \pi_1, \dots)$. $\pi_0$ is a distribution over the actions $A$. $\pi_1$ ``sees'' the chosen actions of the L0 policies, and returns a distribution over actions based on it:
+\[
+  \pi_1 : A \times A \to \Delta(A), \qquad
+  \pi_k : (A \times A)^k \to \Delta(A).
+\]
+When the game is played, both players are assigned a level (or depth), which can either be drawn from a distribution or fixed, and which can either be known to the other player or unknown. The levels below are realized, and then each player draws an action from the rule of the corresponding depth.
+
+\begin{definition}
+A \textbf{program} is a full set of rules treated as a package.\par\vspace{0.3em}
+A \textbf{mutual simulation equilibrium} is a pair of programs, where each program is a best response to the other.
+\end{definition}
+\end{postercolumn}%
+\hspace{\colgap}%
+% ---------------------------------------------------------------------
+\begin{postercolumn}
+\vspace*{-0.2em}
+\begin{figurecard}
+  \centering\input{figures/model-towers.tex}\par\raggedright
+  \figcaption{Each program is a tower of rules. A level picks a move (triangle) after seeing
+  both players' realized moves at every lower level (small boxes). A player's depth
+  decides which level's move is actually played.}
+\end{figurecard}
+
+\postersection{Results}
+
+\begin{result}{Zero-Sum Games}
+We first consider the setting of Rock Paper Scissors (RPS), a symmetric game where the equilibrium is to play uniformly, and where simulation can give a decisive advantage.
+\begin{itemize}
+  \item When depths are \textbf{known to both players and equal}, both players know that they cannot simulate the opponent's actual action, and the resulting play follows an equilibrium of the base game.
+  \item When depths are \textbf{known but unequal}, the deeper player sees the shallower player's actual action, counters it, and wins.
+\end{itemize}
+The equilibria are more interesting when \textbf{depth is private}. Consider a setting where there is a pool of many agents, where a share $s$ ($0 \le s \le 1$) are level 1, and two random agents face off in the game. The optimal L1 rule varies with $s$:
+
+\vspace{0.4em}
+\input{figures/rps-timeline.tex}
+\par\vspace{0.3em}
+
+We can consider another setting where one agent is arbitrarily well-resourced (is known by both parties to be deeper), but the other's level is unknown. The hidden player can defend by alternating its moves up the stack of levels.
+
+\vspace{0.3em}
+{\small
+\begin{tabularx}{\linewidth}{@{} >{\centering\arraybackslash}p{4.2em} >{\centering\arraybackslash}p{4.2em} Y @{}}
+  \toprule
+  $\varepsilon$ & edge & a best sequence for the hidden player, levels $0, 1, 2, \dots$ \\
+  \midrule
+  0.4 & 0.07 & \move{\rock\ \scissors\ \paper\ \scissors\ \paper\ \paper}\ \dots \\
+  0.5 & 0.17 & \move{\rock\ \scissors\ \paper\ \scissors\ \paper\ \scissors}\ \dots \\
+  0.6 & 0.27 & \move{\rock\ \scissors\ \scissors\ \paper\ \paper\ \paper}\ \dots \\
+  0.8 & 0.60 & \move{\rock\ \scissors\ \scissors\ \scissors}\ \dots \\
+  \bottomrule
+\end{tabularx}
+\par\vspace{0.15em}{\color{muted}\footnotesize \move{\rock}\,rock \ \move{\paper}\,paper \ \move{\scissors}\,scissors \quad Hidden depth $k$ w.p.\ $\varepsilon(1-\varepsilon)^k$. Edge: deeper player's expected payoff.}\par}
+
+When there are three or more private levels on both sides, the outcome is not \mbox{determined}.
+\end{result}
+\end{postercolumn}%
+\hspace{\colgap}%
+% ---------------------------------------------------------------------
+\begin{postercolumn}
+\vspace*{-0.2em}
+\begin{result}{Prisoner's Dilemma}
+When the levels of both players are known, players are always incentivized to defect.
+\placeholder{2.3in}{Private depth and cooperation}
+\end{result}
+
+\begin{result}{Trust Games}
+\placeholder{2.6in}{Trust game results}
+\end{result}
+
+\begin{result}{Unreliable Simulation}
+\placeholder{2.6in}{Unreliable simulation results}
+\end{result}
+
+\begin{result}{Expensive Simulation}
+\placeholder{2.6in}{Price per level and first-actor bonus}
+\end{result}
+
+\postersection{LLM Experiments}
+\placeholder{3.6in}{Example transcripts}
+
+\vfill
+{\footnotesize\color{muted}
+\textbf{References.}
+M.~Tennenholtz (2004). Program equilibrium. \emph{Games and Economic Behavior}.
+V.~Kovařík, C.~Oesterheld, V.~Conitzer (2024a). Game theory with simulation of other players.
+V.~Kovařík, C.~Oesterheld, V.~Conitzer (2024b). Recursive joint simulation in games.\par}
+\end{postercolumn}
+\end{document}

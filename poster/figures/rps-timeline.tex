@@ -1,0 +1,30 @@
+% Timeline: the optimal level-1 rule in RPS as the share s of level-1 agents grows.
+% x runs from 0 to 1 across the full line width; edit the two thresholds and texts here.
+\def\cutA{1/3}\def\cutB{2/3}%
+\begin{tikzpicture}[x=0.965\linewidth, y=1in,
+    seg/.style={line width=0.24in},
+    lab/.style={anchor=north, align=left, font=\fontsize{20.74}{25}\selectfont, execute at begin node={\hyphenpenalty=10000 \exhyphenpenalty=10000 }, text=ink, inner sep=0pt},
+    edge/.style={anchor=south, font=\sffamily\bfseries\fontsize{19}{19}\selectfont, inner sep=0pt},
+  ]
+  \pgfmathsetmacro{\a}{\cutA}\pgfmathsetmacro{\b}{\cutB}
+  % bar
+  \draw[seg, crimson]          (0,0) -- (\a,0);
+  \draw[seg, crimson!55]       (\a,0) -- (\b,0);
+  \draw[seg, crimson!22]       (\b,0) -- (1,0);
+  % ticks
+  \foreach \x/\t in {0/{$0$}, \a/{$1/3$}, \b/{$2/3$}, 1/{$1$}}{%
+    \draw[line width=0.035in, ink] (\x,0.17) -- (\x,-0.17);
+    \node[anchor=south, font=\fontsize{21}{21}\selectfont, inner sep=0pt] at (\x,0.22) {\t};}
+  \node[anchor=west, font=\fontsize{22}{22}\selectfont\itshape, inner sep=0pt] at (1.01,0) {$s$};
+  % edge of a level-1 agent over a level-0 agent
+  \node[edge, text=crimson]      at ({\a/2},0.22)        {edge 1};
+  \node[edge, text=crimson!75]   at ({(\a+\b)/2},0.22)   {edge 2/3};
+  \node[edge, text=crimson!55]   at ({(\b+1)/2},0.22)    {edge 0};
+  % what the optimal L1 rule does
+  \node[lab, text width=0.29\linewidth] at ({\a/2},-0.28)
+    {Always counter the opponent's simulated L0 move.};
+  \node[lab, text width=0.29\linewidth] at ({(\a+\b)/2},-0.28)
+    {Mix between countering the opponent's L0 move and repeating it.};
+  \node[lab, text width=0.29\linewidth] at ({(\b+1)/2},-0.28)
+    {Ignore simulation; play own L0 move with probability ${(3s-2)/(3s)}$.};
+\end{tikzpicture}

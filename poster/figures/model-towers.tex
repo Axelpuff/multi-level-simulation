@@ -1,0 +1,95 @@
+% Key graphic: each player's program as a tower of levels.
+% Player 1 (blue) on the left, player 2 (gold) on the right.
+% Change the realized moves in the "moves" block below; everything else follows.
+% Moves are R, P or S.
+\def\moveicon#1{\if R#1\faHandRock\else\if P#1\faHandPaper\else\faHandScissors\fi\fi}%
+% ---- realized moves at each level --------------------------------------
+\def\oneL{R}\def\twoL{S}%   level 0: player 1, player 2
+\def\oneM{R}\def\twoM{P}%   level 1 (each counters the other's level-0 move)
+\def\oneN{S}\def\twoN{P}%   level 2 (each counters the other's level-1 move)
+% ------------------------------------------------------------------------
+\resizebox{0.8\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm, y=1cm,
+    realbox/.style={rounded corners=0.35cm, line width=0.09cm},
+    mini/.style={rounded corners=0.18cm, line width=0.05cm, minimum width=2.9cm, minimum height=1.7cm},
+    tag/.style={font=\sffamily\bfseries\fontsize{24}{24}\selectfont, text=muted},
+  ]
+  % ---- helpers ----------------------------------------------------------
+  % \rps{cx}{cy}{chosen move}{player colour}
+  \newcommand{\rps}[4]{%
+    \draw[rule, line width=0.05cm] ($(#1,#2)+(90:1.45)$) -- ($(#1,#2)+(210:1.45)$) -- ($(#1,#2)+(330:1.45)$) -- cycle;
+    \foreach \ang/\mv in {90/R, 210/P, 330/S}{%
+      \edef\chosen{#3}%
+      \ifx\mv\chosen
+        \node[circle, fill=#4, minimum size=1.35cm, inner sep=0pt, text=white]
+          at ($(#1,#2)+(\ang:1.45)$) {\fontsize{30}{30}\selectfont\moveicon\mv};
+      \else
+        \node[circle, fill=white, draw=rule, line width=0.04cm, minimum size=1.35cm, inner sep=0pt, text=muted!70]
+          at ($(#1,#2)+(\ang:1.45)$) {\fontsize{26}{26}\selectfont\moveicon\mv};
+      \fi}}
+  % \robot{x}{y}{colour}
+  \newcommand{\robot}[3]{\node[text=#3, inner sep=0pt] at (#1,#2) {\fontsize{92}{92}\selectfont\faRobot};}
+  % \minibox{x}{y}{colour}{light colour}{move}
+  \newcommand{\minibox}[5]{%
+    \node[mini, draw=#3, fill=#4] at (#1,#2) {};
+    \node[text=#3, inner sep=0pt] at ($(#1,#2)+(-0.62,0)$) {\fontsize{34}{34}\selectfont\faRobot};
+    \node[text=ink, inner sep=0pt] at ($(#1,#2)+(0.68,0)$) {\fontsize{30}{30}\selectfont\moveicon#5};}
+  % \realbox{x}{top y}{colour}{light colour}
+  \newcommand{\realbox}[4]{\draw[realbox, draw=#3, fill=#4!45] (#1,#2) rectangle ++(16,-4.7);}
+
+  % ---- player headings --------------------------------------------------
+  \node[font=\bitter\bfseries\fontsize{40}{40}\selectfont, text=pone] at (8,0.95) {Player 1};
+  \node[font=\bitter\bfseries\fontsize{40}{40}\selectfont, text=ptwo!85!black] at (28,0.95) {Player 2};
+
+  % ---- the three levels -------------------------------------------------
+  \foreach \row/\lab in {0/L0, 1/L1, 2/L2}{%
+    \pgfmathsetmacro{\rowtop}{-5.6*\row}
+    \pgfmathsetmacro{\rowmid}{\rowtop-2.35}
+    \realbox{0}{\rowtop}{pone}{ponelight}
+    \realbox{20}{\rowtop}{ptwo}{ptwolight}
+    \robot{9.9}{\rowmid}{pone}
+    \robot{26.1}{\rowmid}{ptwo}
+    \node[circle, fill=ink, text=white, minimum size=2.0cm, inner sep=0pt,
+          font=\bitter\bfseries\fontsize{36}{36}\selectfont] at (18,\rowmid) {\lab};
+  }
+  % arrows between level labels: higher levels see lower ones
+  \foreach \row in {0,1}{%
+    \draw[-{Latex[length=0.45cm, width=0.4cm]}, line width=0.07cm, ink!55]
+      (18,{-5.6*\row-2.35-1.15}) -- (18,{-5.6*(\row+1)-2.35+1.15});}
+
+  % level 0: no simulation
+  \rps{13.9}{-2.35}{\oneL}{pone}
+  \rps{22.1}{-2.35}{\twoL}{ptwo}
+  \node[tag, font=\sffamily\itshape\fontsize{26}{30}\selectfont, align=center] at (4.3,-2.35) {no simulation:\\ plays its base rule};
+  \node[tag, font=\sffamily\itshape\fontsize{26}{30}\selectfont, align=center] at (31.7,-2.35) {no simulation:\\ plays its base rule};
+
+  % level 1: sees both level-0 moves
+  \rps{13.9}{-7.95}{\oneM}{pone}
+  \rps{22.1}{-7.95}{\twoM}{ptwo}
+  \node[tag] at (0.95,-7.95) {L0};
+  \minibox{3.25}{-7.95}{pone}{ponelight}{\oneL}
+  \minibox{6.45}{-7.95}{ptwo}{ptwolight}{\twoL}
+  \node[tag] at (35.05,-7.95) {L0};
+  \minibox{29.55}{-7.95}{pone}{ponelight}{\oneL}
+  \minibox{32.75}{-7.95}{ptwo}{ptwolight}{\twoL}
+
+  % level 2: sees both level-0 and level-1 moves
+  \rps{13.9}{-13.55}{\oneN}{pone}
+  \rps{22.1}{-13.55}{\twoN}{ptwo}
+  \node[tag] at (0.95,-12.6) {L0};
+  \node[tag] at (0.95,-14.5) {L1};
+  \minibox{3.25}{-12.6}{pone}{ponelight}{\oneL}
+  \minibox{6.45}{-12.6}{ptwo}{ptwolight}{\twoL}
+  \minibox{3.25}{-14.5}{pone}{ponelight}{\oneM}
+  \minibox{6.45}{-14.5}{ptwo}{ptwolight}{\twoM}
+  \node[tag] at (35.05,-12.6) {L0};
+  \node[tag] at (35.05,-14.5) {L1};
+  \minibox{29.55}{-12.6}{pone}{ponelight}{\oneL}
+  \minibox{32.75}{-12.6}{ptwo}{ptwolight}{\twoL}
+  \minibox{29.55}{-14.5}{pone}{ponelight}{\oneM}
+  \minibox{32.75}{-14.5}{ptwo}{ptwolight}{\twoM}
+
+  % and so on
+  \foreach \x/\c in {8/pone, 18/ink, 28/ptwo}{%
+    \foreach \d in {0,1,2}{\fill[\c!70] (\x,{-16.85-0.55*\d}) circle (0.17);}}
+\end{tikzpicture}}
