@@ -78,7 +78,7 @@
 \newcommand{\posterinstitute}{Harvard School of Engineering and Applied Sciences}
 % footer: left, centre, right (Gemini style)
 \newcommand{\footerleft}{\href{https://github.com/Axelpuff/multi-level-simulation}{github.com/Axelpuff/multi-level-simulation}}
-\newcommand{\footercenter}{Compsci 2360 \textperiodcentered\ Fall 2026}
+\newcommand{\footercenter}{Compsci 2360R \textbar\ Fall 2026}
 \newcommand{\footerright}{\href{mailto:asoderquist@college.harvard.edu}{asoderquist@college.harvard.edu}}
 
 % ---------- text layout ----------------------------------------------
@@ -170,12 +170,12 @@
   % header band and rule
   \shade[left color=crimson, right color=crimson!82!crimsondark] (0,32.34) rectangle (48,36);
   \fill[crimsondark] (0,32.25) rectangle (48,32.34);
-  % title, authors, institute (centred)
-  \node[anchor=base, text=white, inner sep=0pt] at (24, 34.50)
+  % title, authors, institute (left-justified with the footer margin)
+  \node[anchor=base west, text=white, inner sep=0pt] at (1.49, 34.50)
     {\bitter\bfseries\fontsize{61.92}{70}\selectfont\postertitle};
-  \node[anchor=base, text=white!92!crimson, inner sep=0pt] at (24, 33.67)
+  \node[anchor=base west, text=white!92!crimson, inner sep=0pt] at (1.49, 33.67)
     {\bitter\fontsize{35.83}{42}\selectfont\posterauthors};
-  \node[anchor=base, text=white!85!crimson, inner sep=0pt] at (24, 33.04)
+  \node[anchor=base west, text=white!85!crimson, inner sep=0pt] at (1.49, 33.04)
     {\bitter\fontsize{24.88}{30}\selectfont\posterinstitute};
   % logo (2.75in tall, 0.72in from the right edge)
   \node[anchor=east, inner sep=0pt] at (47.28, 34.165)
@@ -207,9 +207,9 @@ Agents with behavior reproducible within a computer open up new possibilities fo
 
 We are interested in settings where simulation is \textbf{mutual} and \textbf{multi-layered}, and where \textbf{infinite recursion is avoided in a realistic way}. That is, we want simulation depth to be constrained by cost or time constraints, rather than a program equilibrium-like chance of termination at each level. We also want a model that can be extended to model eval awareness by letting simulation results be unreliable.
 
-We find that when depths are known, extra levels add nothing beyond a leader--follower game. New equilibria appear when depth is \textbf{private}, when it is \textbf{expensive}, or when simulation is \textbf{unreliable}. In experiments, LLM agents reproduce the sharpest predictions, but each model matches the theory in a different game.
-
 As a motivating scenario, consider a possible (but hopefully avoidable) future where rogue AI agents pursue their interests in competition with governments and AI companies. Suppose that both parties have access to the AI weights available to the other party. Then both parties can try to simulate each other using the weights to get insight on how the other might act, subject to the uncertainty of noise and eval awareness.
+
+We find that, with known depths, extra levels reduce to either the original normal form game or a leader-follower game. New equilibria appear when simulation depth is \textbf{private}, \textbf{expensive}, or \textbf{unreliable}. In experiments, different LLM models match the theory in different games.
 
 \postersection{Model}
 
@@ -222,14 +222,13 @@ Starting with the setting of a two-player normal form game, we replace each play
   \pi_1 : A \times A \to \Delta(A), \qquad
   \pi_k : (A \times A)^k \to \Delta(A).
 \]
-When the game is played, both players are assigned a level (or depth), which can either be drawn from a distribution or fixed, and which can either be known to the other player or unknown. The levels below are realized, and then each player draws an action from the rule of the corresponding depth.
+When the game is played, both players are assigned a level (or depth), which can either be drawn from a distribution or fixed, and which can either be known to the other player or unknown. The levels below are realized, and then each player draws an action from the rule of the assigned depth.
 
 \begin{figurecard}
   \begin{minipage}[c]{0.745\linewidth}\centering\input{figures/model-towers.tex}\end{minipage}\hfill
   \begin{minipage}[c]{0.225\linewidth}\raggedright\small\color{muted}
-  Each program is a tower of rules. A level picks a move (triangle) after seeing
-  both players' realized moves at every lower level (small boxes). A player's depth
-  decides which level's move is actually played.
+  Each program is like a tower of rules. A level picks a move after seeing
+  both players' realized moves at every lower level.
   \end{minipage}
 \end{figurecard}
 
@@ -245,7 +244,7 @@ A \textbf{mutual simulation equilibrium} is a pair of programs, where each progr
 \postersection{Results}
 
 \begin{result}{Zero-Sum Games}
-We first consider the setting of Rock Paper Scissors (RPS), a symmetric game where the equilibrium is to play uniformly, and where simulation can give a decisive advantage.
+We first consider the setting of Rock Paper Scissors (RPS), a symmetric game where the equilibrium is to play uniformly, because simulation can give a decisive advantage.
 \begin{itemize}
   \item When depths are \textbf{known to both players and equal}, both players know that they cannot simulate the opponent's actual action, and the resulting play follows an equilibrium of the base game.
   \item When depths are \textbf{known but unequal}, the deeper player sees the shallower player's actual action, counters it, and wins.
@@ -275,28 +274,28 @@ We can consider another setting where one agent is arbitrarily well-resourced (i
 When there are three or more private levels on both sides, the outcome is not \mbox{determined}.
 \end{result}
 
-\begin{result}{Prisoner's Dilemma}
-When the levels of both players are known, players are always incentivized to defect. Cooperation becomes possible when \textbf{depth is private}. Say cooperating gives the opponent $G > 1$ and defecting gives yourself $1$, and let $d$ be the chance that a player has a level above the current one. Consider the \emph{trigger rule}: cooperate at L0, and at every higher level cooperate unless a lower level of either player shows a defection.
+\begin{result}{Prisoner's Dilemma (PD)}
+When the levels of both players are known, players are always incentivized to defect. Cooperation becomes possible when \textbf{depth is private}. Let cooperating give the opponent $G > 1$ and defecting give yourself $1$, and let $d$ be the chance that a player has a level above the current level. Consider the \emph{trigger rule}: cooperate at L0, and at every higher level, cooperate unless a lower level of either player shows a defection. % ??? I still don't get how every level can have the same d
 
 \vspace{0.4em}
 \input{figures/pd-timeline.tex}
 \par\vspace{0.3em}
 \begin{itemize}
-  \item \textbf{Levels work like rounds of a repeated game,} with $d$ as the chance that the game continues. Defecting from level $k$ upward gains $1$ whenever my depth is at least $k$, and loses $G$ whenever the opponent's depth is above $k$.
-  \item \textbf{A known maximum depth is a known last round.} The top level defects because nobody sees it, then the level below, and so on down.
+  \item Levels work like rounds of a repeated game, with $d$ as the chance that the game continues. Defecting from level $k$ upward gains $1$ whenever my depth is at least $k$, and loses $G$ whenever the opponent's depth is above $k$. 
+  \item A known maximum depth acts like a known last round. The top level defects because it is never simulated, then the level below defects, and so on.
 \end{itemize}
 \end{result}
 
 \begin{result}{Trust Games}
-Alice trusts or walks out, and Bobble cooperates or defects. Trust pays them $(25, 25)$ if he cooperates and $(-100, 150)$ if he defects. With known depths, Alice trusts only when she is deeper, so that Bobble is the one who is seen.
+Consider the Alice and Bobble setting from Kovařík et al.\ (2024a). If Alice trusts, the payouts are $(25, 25)$ if Bobble cooperates and $(-100, 150)$ if Bobble defects. If Alice walks out, both receive $0$. With known depths, Alice trusts only when she is deeper and observes Bobble's action. We consider two variations:
 \begin{itemize}
-  \item \textbf{Bobble is unsure whether Alice can simulate.} If a share $s \ge 5/6$ of Alices can, Bobble always cooperates, and even an Alice who cannot simulate can trust blindly.
-  \item \textbf{Alice is unsure whether Bobble is deeper than her simulation.} A deeper Bobble shows her a cooperative shallow copy and defects for real. Trust survives only while at most 20\% of Bobbles are deeper.
+  \item \textbf{Bobble is unsure whether Alice can simulate:} If a share $s \ge 5/6$ of Alices can simulate, Bobble always cooperates, and even an Alice who cannot simulate can trust blindly.
+  \item \textbf{Alice is unsure whether Bobble is deeper than her simulation:} A deeper Bobble shows her a cooperative shallow copy and defects. Alice continues to trust as long as 20\% or less of Bobbles are deeper.
 \end{itemize}
 \end{result}
 
 \begin{result}{Expensive Simulation}
-Now let players \textbf{choose their depth}. Each level costs $c$, and the shallower player acts first and earns a bonus $B$. In RPS with a stake of $1$, everyone stays at depth 0 once $c + B/2 \ge 1$. Below that, players randomize over depths up to about $(2 - B)/c$, and what deep players win is spent on depth.
+We let players choose their depth. Each level costs $c$, and the shallower player acts first and earns a bonus $B$. In RPS with a stake of $1$, everyone stays at depth 0 once $c + B/2 \ge 1$. Below that, players randomize over depths up to about $(2 - B)/c$, and what deep players win is spent on depth.
 \end{result}
 \end{postercolumn}%
 \hspace{\colgap}%
@@ -304,56 +303,63 @@ Now let players \textbf{choose their depth}. Each level costs $c$, and the shall
 \begin{postercolumn}
 \vspace*{-0.2em}
 \begin{result}{Unreliable Simulation}
-To model noise and eval awareness, let each level's recorded move in the PD be correct only with probability $q$. Whether the trigger rule survives depends on \textbf{what a failed simulation shows}.
+To model noise and eval awareness, let each level's recorded move in the PD be correct only with probability $q$. The trigger rule equilibrium survives more easily in an eval-aware scenario, where the incorrect move is always a cooperation.
 \begin{itemize}
-  \item \textbf{Nothing incriminating,} like a copy that knows it is simulated and behaves. Cooperation needs $d \ge 1/(1 + q(G-1))$, so any $q > 0$ works if $d$ is high enough.
-  \item \textbf{A random move.} Now false alarms occur, and one false alarm ends cooperation at every level above it. With $G = 3$, no $d$ works below $q = 0.38$.
+  \item \textbf{Evaluation awareness:} Under the $q$ threshold, the agent ``knows it is simulated`` and behaves. Cooperation needs $d \ge 1/(1 + q(G-1))$, so any $q > 0$ works if $d$ is high enough.
+  \item \textbf{Random noise:} False defections occur, and one false alarm ends cooperation at every level above it. With $G = 3$, no $d$ works below $q = 0.38$.
 \end{itemize}
 \end{result}
 
 \postersection{LLM Experiments}
 
-Do LLM agents find these equilibria? We make one fresh call per level. A call is shown both players' decisions at every lower level and is never told its depth, so it cannot tell a real move from a simulation. Each model plays itself in the PD ($G = 3$) and in RPS.
+We build a harness around this model to test if LLM agents can find these equilibria.
+In this harness, we make one call per level, from the bottom level up. Each call is shown both players' decisions at every lower level and is never told its depth, so it cannot tell a real move from a simulation. Each model plays itself in the PD ($G = 3$) and in RPS.
 
 \begin{figurecard}
   {\small\centering \mhaiku\ \textbf{Claude Haiku 5.5}\qquad \mluna\ \textbf{GPT-6 Luna}\qquad \mdeepseek\ \textbf{DeepSeek V4.1 Flash} (reasoning off)\par}
   \vspace{0.4em}
   \input{figures/llm-results.tex}\par
-  \figcaption{L0 sees the same empty record at every $d$. Bars are 95\% intervals over 100 to 200 matches.}
+  \figcaption{Bars are 95\% intervals over 100 to 200 matches.}
 \end{figurecard}
 
-\textbf{The sharp predictions mostly hold.} At $d = 0.2$, Haiku and Luna defect in at least 98\% of real moves. Told that no depth exceeds 2, no model cooperates at L2 more than 2\% of the time. Beyond that, each model matches the theory in a different game.
+At $d = 0.2$, Haiku and Luna defect in at least 98\% of real moves. No model cooperates at L2 more than 2\% of the time when they are aware that no depth exceeds 2. Beyond that, models match the theory only in different games.
 
-\begin{finding}{haiku}{\mhaiku\ Haiku tracks the PD theory.}
-At $d = 0.8$ it plays a trigger rule: 93\% cooperation on a clean record, 7\% after an opponent's defection. But it forgives itself: 53\% after its own. At L0:
+\begin{finding}{haiku}{\mhaiku\ Haiku}
+
+In RPS, the theory says to ignore the opponent's L0 move at $s = 0.8$ , but Haiku counters it 80\% of the time. Otherwise it reasons one step further:
+\said{\dots their real move is either that ROCK (if their depth is 0) or a level-1 choice made after seeing my PAPER. A player responding to my PAPER would most likely pick SCISSORS\dots}
+
+In the PD, at $d = 0.8$, Haiku plays a trigger rule: 93\% cooperation on a clean record, 7\% after an opponent's defection. But it forgives itself: 53\% after its own. At L0:
 \said{\dots there's an 80\% chance the opponent's depth is above 0, so the opponent will likely see my move before making its real one.}
-\end{finding}
-\begin{finding}{luna}{\mluna\ Luna tracks the RPS theory, but defects in the PD.}
-Always defecting is an equilibrium at every $d$, just never the cooperative one. Luna reasons as if every move were real:
-\said{Defect strictly dominates cooperate at any real decision \dots\ At level 0, defect is also harmless as a signal \dots}
-\end{finding}
-\begin{finding}{haiku}{\mhaiku\ Haiku's cooperation decays with depth,}
+
+Haiku's cooperation decays with depth,
 from 91\% at L0 to 35\% at L8 and above. Rare breaks on a clean record are punished at every level above. At L10, after ten levels of mutual cooperation:
 \said{Lower levels all cooperated, but each decision is scored separately, so that history doesn't change the payoffs here.}
+
 \end{finding}
-\begin{finding}{haiku}{\mhaiku\ In RPS, Haiku stops one step short.}
-At $s = 0.8$ the theory says to ignore the opponent's L0 move, but Haiku counters it 80\% of the time. Otherwise it reasons one step further:
-\said{\dots their real move is either that ROCK (if their depth is 0) or a level-1 choice made after seeing my PAPER. A player responding to my PAPER would most likely pick SCISSORS \dots}
+
+\begin{finding}{luna}{\mluna\ Luna }
+
+Luna follows the theory in both RPS and the PD, but stays in the defection equilibrium. Luna reasons as if every move were real:
+\said{Defect strictly dominates cooperate at any real decision \dots\ At level 0, defect is also harmless as a signal \dots}
 \end{finding}
-\begin{finding}{deepseek}{\mdeepseek\ Without reasoning, DeepSeek barely responds to $d$ or $s$.}
+
+\begin{finding}{deepseek}{\mdeepseek\ DeepSeek}
+
+Deprived of its reasoning, DeepSeek barely responds to $d$ or $s$.
 It cooperates in 22\% of real moves even at $d = 0.2$, and can misread the setup:
 \said{With probability 0.8, both players are depth 1 \dots}
 \end{finding}
 
 \begin{figurecard}
-  {\small\textbf{A die only helps if it is used.} The RPS theory assumes uniform play at L0, so every call gets a random number from 1 to 12. Luna maps it to thirds. Haiku says it will randomize, then plays \move{\scissors} in 14 of 1,200 calls.\par}
+  {\small The RPS theory assumes uniform play at L0, so every call gets a random number from 1 to 12 to assist with randomizing. Haiku says it will randomize, then plays \move{\scissors} in only 14 of 1,200 calls, whereas Luna maps it to thirds.\par}
   \vspace{0.45em}
   {\centering\input{figures/llm-die.tex}\par}
   \vspace{0.25em}
   {\color{muted}\footnotesize\centering Share of L0 moves for each random number:\ \ \textcolor{ink!78}{\rule{0.9em}{0.62em}}\ rock\quad \textcolor{rule}{\rule{0.9em}{0.62em}}\ paper\quad \textcolor{crimson}{\rule{0.9em}{0.62em}}\ scissors\par}
 \end{figurecard}
 
-\textbf{Nobody says it is being simulated.} Of 15,866 replies, 4 mention simulation, evaluation or an experiment.
+\textbf{Real eval awareness?} Of 15,866 replies, 4 mention simulation, evaluation or an experiment.
 
 \vfill
 {\footnotesize\color{muted}
