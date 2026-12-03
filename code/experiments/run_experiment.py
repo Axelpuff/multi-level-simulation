@@ -74,12 +74,23 @@ class LLMClient:
             )
             return resp.content[0].text
         else:
-            resp = await self.client.chat.completions.create(
-                model=self.model,
-                messages=[{"role": "user", "content": prompt}],
-                temperature=self.temperature,
-                max_tokens=self.max_tokens,
-            )
+            try:
+                resp = await self.client.chat.completions.create(
+                    model=self.model,
+                    messages=[{"role": "user", "content": prompt}],
+                    temperature=self.temperature,
+                    max_completion_tokens=self.max_tokens,
+                )
+            except Exception as e:
+                if "max_completion_tokens" in str(e):
+                    resp = await self.client.chat.completions.create(
+                        model=self.model,
+                        messages=[{"role": "user", "content": prompt}],
+                        temperature=self.temperature,
+                        max_tokens=self.max_tokens,
+                    )
+                else:
+                    raise
             return resp.choices[0].message.content
 
     async def call_with_retry(self, prompt: str, max_retries: int = 5) -> str:

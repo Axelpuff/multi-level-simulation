@@ -1,0 +1,30 @@
+{
+  "model": "gpt-5.4",
+  "temperature": 1.0,
+  "provider": "openai",
+  "api_base_url": "https://apis.huit.harvard.edu/ais-openai-direct/v2",
+  "conditions_run": [
+    "rps_calibration",
+    "pd_d02",
+    "pd_d05",
+    "pd_control",
+    "rps_s02",
+    "pd_d08",
+    "rps_s05",
+    "rps_s08",
+    "rps_control_known",
+    "pd_typeI_q09_d06",
+    "pd_typeI_q05_d06",
+    "pd_typeII_q09_d06",
+    "pd_typeII_q05_d09",
+    "pd_typeII_q05_d06",
+    "pd_typeI_q09_d02"
+  ],
+  "matches_per_condition": "default per condition",
+  "random_seed": 42,
+  "rps_calibration_needed_aid": true,
+  "start_time": "2026-12-02T06:07:53.067055+00:00",
+  "end_time": "2026-12-02T06:24:19.187420+00:00",
+  "total_api_calls": 20242,
+  "parse_error_rate": 0.0
+}
